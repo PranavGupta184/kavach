@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach family dashboard</title>
+  <meta name="description" content="Live Kavach alerts: her location, what was said, audio, SMS sent, and the PIN-protected Mark safe.">
+  <meta name="theme-color" content="#231c47">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app dash-page">
+  <header class="appbar">
+    <a class="wordmark" href="/"><span lang="hi">कवच</span> Kavach</a>
+    <span class="appbar-title">Family dashboard</span>
+    <span class="conn" id="conn" role="status">Connecting…</span>
+    <a class="appbar-link" href="/pendant.html" target="kavach-pendant">Open the pendant</a>
+    <button class="btn btn-small btn-ghost" id="btnReset" type="button">Reset demo</button>
+  </header>
+
+  <div class="modes" id="modes"></div>
+
+  <main class="dash">
+    <nav class="alert-list" aria-label="Alerts">
+      <h2>Alerts</h2>
+      <ul id="alertList"></ul>
+      <div class="empty" id="emptyList">
+        <p><strong>No alerts.</strong></p>
+        <p class="muted">When she says her sentence, the alert appears here within seconds.</p>
+        <p class="muted small">To try it: open the pendant, press <em>Load demo profile</em>, then say <em lang="hi">“Maa ko bol dena dal bana le”</em>.</p>
+      </div>
+    </nav>
+
+    <section class="alert-main" id="alertMain" hidden>
+      <header class="alert-head" id="alertHead">
+        <div>
+          <h1 id="aName"></h1>
+          <p class="alert-meta" id="aMeta"></p>
+        </div>
+        <span class="pill" id="aStatus"></span>
+      </header>
+      <p class="channel-banner" id="channelBanner" hidden></p>
+
+      <div class="map-wrap">
+        <div id="map" class="map" role="img" aria-label="Map of her location"></div>
+        <div class="map-fallback" id="mapFallback" hidden></div>
+        <p class="map-caption" id="mapCaption"></p>
+      </div>
+
+      <div class="cols">
+        <section class="panel">
+          <h2>What was said</h2>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+        <section class="panel">
+          <h2>Audio</h2>
+          <p class="muted small">Recorded on the pendant in 10-second clips.</p>
+          <ol class="clips" id="clips"></ol>
+        </section>
+      </div>
+    </section>
+
+    <aside class="alert-side" id="alertSide" hidden>
+      <section class="panel safe-panel" id="safePanel">
+        <h2>Mark her safe</h2>
+        <p class="muted small">Only someone she gave her PIN to can end the alert. She cannot be forced to cancel it by voice.</p>
+        <form id="safeForm" class="safe-form">
+          <label for="safeBy">Your name</label>
+          <input id="safeBy" type="text" autocomplete="name" placeholder="Mummy">
+          <label for="safePin">Her PIN</label>
+          <input id="safePin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+          <button class="btn btn-primary" type="submit">Mark safe</button>
+          <p class="form-error" id="safeError" role="alert"></p>
+        </form>
+        <p class="safe-done" id="safeDone" hidden></p>
+      </section>
+
+      <section class="panel helpline" id="p112">
+        <div class="helpline-head"><h2>112 Police</h2><span class="sim-tag">Simulated</span></div>
+        <p class="helpline-body" id="p112Body">Lights up if she says her second sentence.</p>
+      </section>
+      <section class="panel helpline" id="p181">
+        <div class="helpline-head"><h2>181 Women Helpline</h2><span class="sim-tag">Simulated</span></div>
+        <p class="helpline-body" id="p181Body">Lights up if she says her second sentence.</p>
+      </section>
+
+      <section class="panel">
+        <h2>SMS sent</h2>
+        <ul class="outbox" id="outbox"></ul>
+      </section>
+
+      <section class="panel report-panel" id="reportPanel" hidden>
+        <h2>Complaint draft</h2>
+        <p class="muted small" id="reportSource"></p>
+        <pre class="report-text" id="reportText"></pre>
+        <a class="btn btn-ghost" id="reportDl" href="#" download>Download .txt</a>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="dash-foot">Kavach is a prototype. The 112 and 181 links and the pendant SIM are simulated. In an emergency in India, dial <strong>112</strong>.</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

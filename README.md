@@ -1,0 +1,103 @@
+# Kavach (कवच)
+
+**A voice-triggered safety pendant for women in India.** She says one ordinary sentence in her own language, for example *"Maa ko bol dena dal bana le"* ("tell Mum to make dal"), and the people she chose get an SMS with her live location. The pendant makes no sound and shows nothing. A second sentence flags 112 Police and the 181 Women Helpline. Only a trusted contact with her PIN can end the alert.
+
+Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday access for all**.
+
+> Kavach is a prototype, not an emergency service. **In an emergency in India, dial 112.** The pendant hardware, its SIM, the 112/181 links and the speaker check are simulated and labelled as such.
+
+## Run it (one command, no keys)
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000** in **Chrome or Edge**.
+
+| Page | URL | What it is |
+| --- | --- | --- |
+| Website | http://localhost:3000 | The story and the 60-second demo steps |
+| Pendant | http://localhost:3000/pendant.html | A phone browser plays the pendant: voice setup, then silent listening |
+| Dashboard | http://localhost:3000/dashboard.html | Family / police view: live map, transcript, audio, SMS, 112/181, Mark safe, complaint draft |
+
+No `.env` is needed. Without keys, SMS go to a **mock outbox** shown on the dashboard, and the complaint draft uses a built-in template. Both say "key not set" on the dashboard.
+
+Without Docker: `npm install && npm start` (Node 20+), then open http://localhost:3000.
+
+## Try the demo in a minute
+
+1. Open the **pendant** in a narrow window (or on a phone) and the **dashboard** next to it.
+2. On the pendant, press **Load demo profile** and allow the microphone.
+   Demo profile: Priya, Hindi, contacts Mummy 98300 12345 and Didi 98765 43210, PIN 1234.
+3. Say **"Dal bana le maa ko bol dena"** (shuffled words). Nothing happens.
+4. Say **"Maa ko bol dena dal bana le"**. The pendant stays blank; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
+5. Tick **Phone disconnected** on the pendant. The alert continues "via pendant SIM (simulated)".
+6. Say **"Aaj baarish bahut tez hai"**. The 112 and 181 panels light up, marked SIMULATED.
+7. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
+8. The pendant asks what happened. Speak a sentence or two and end with **"bas"** (or tap Finish). A complaint draft appears on the dashboard, downloadable as .txt.
+
+**No microphone?** Open **Debug** on the pendant page. **Simulate speech** feeds typed text in exactly as if it were heard, and the chips fill in the demo sentences. Debug also shows the live match scores.
+
+**Full voice setup:** press **Start voice setup** instead of loading the demo. Kavach speaks every question in her language (Hindi, Bengali, Tamil, Marathi or English): her name, 1 to 5 contacts (each number read back 3-3-4 and confirmed yes/no), the alert sentence three times, the escalation sentence three times, a 4-digit PIN, and a test that sends no alert. After two failed spoken answers, tap buttons or a keypad appear.
+
+## How detection works
+
+Kavach never tries to understand everything she says. It only listens for the sentence she chose, so her accent and dialect are part of the match.
+
+- Recogniser output in Devanagari, Bengali or Latin script is transliterated and folded (aa/a, ee/i, z/j, aspirates, double letters), so *माँ को बोल देना* and *maa ko bol dena* compare equal.
+- Her sentence is aligned word by word against what was heard, **in her order**. One lost or misheard word still matches; the same words shuffled score 0.57 and do nothing.
+- **Alert** at score ≥ 0.75, or two partial matches ≥ 0.6 within 6 s. A near miss (0.5 to 0.75) opens 30 s of heightened listening where ≥ 0.6 fires. She is never asked to repeat.
+- Setup rejects alarm words (bachao, help, police, madad, kaapaathu…), very common phrases, sentences outside 3 to 8 words, repetitions that disagree (< 0.85), and an escalation sentence too close to the alert sentence (≥ 0.5).
+- **Armed = silent.** After arming, nothing is spoken and the pendant screen never changes, even during an alert.
+- **No voice cancel.** Only a contact with her PIN can mark her safe. Five wrong PINs lock it for a minute.
+- **She chooses who is alerted.** There is no "alert all family" default.
+
+## Optional keys
+
+Copy `.env.example` to `.env` and fill in what you want. The app works without any of them.
+
+| Variable | Effect |
+| --- | --- |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Send real SMS through Twilio instead of the mock outbox |
+| `ANTHROPIC_API_KEY` (+ optional `ANTHROPIC_MODEL`) | Write the complaint draft with Claude; falls back to the template on any error |
+| `PUBLIC_URL` | Base URL used for the "Live:" link inside SMS (set this when hosted) |
+
+## Project layout
+
+```
+server/index.js        Express app: profiles, alert lifecycle, SSE live stream, audio, PIN resolve, report
+server/sms.js          Twilio SMS if keys are set, else mock outbox
+server/report.js       Complaint draft: template, or Claude if ANTHROPIC_API_KEY is set
+public/index.html      Website
+public/pendant.html    Pendant simulator
+public/dashboard.html  Family / police dashboard
+public/js/match.js     Transliteration, folding, in-order phrase matching, detector rules, number/PIN parsing
+public/js/i18n.js      Spoken prompts in hi, bn, ta, mr, en; yes/no/done words
+public/js/voice.js     Web Speech API wrapper (recognition + speech) with typed fallback
+public/js/pendant.js   Voice setup, armed listening, alert/escalation, evidence capture, voice report
+public/js/dashboard.js Live alerts, Leaflet map, transcript, audio, outbox, 112/181, Mark safe, report
+tests/                 Unit tests for matching and an end-to-end API lifecycle test
+```
+
+Stack: Node 20 + Express (the only dependency), plain HTML/CSS/JS with no build step, Server-Sent Events for live updates, in-memory state.
+
+## Tests
+
+```bash
+npm install
+npm test
+```
+
+19 tests: phrase matching (scripts, spelling variants, dropped words, shuffled words, the 6 s and 30 s rules), setup rules, spoken numbers in several languages, and the whole alert lifecycle over HTTP with no keys.
+
+## Known limits
+
+- Speech recognition uses the browser's Web Speech API: **Chrome and Edge only**, and it needs internet. The microphone only works on **http://localhost or https**, so opening the app over a LAN IP on http blocks it.
+- Browsers stop listening when the tab is in the background or the screen locks. The real pendant listens on the device.
+- Map tiles load from the internet (OpenStreetMap). Offline, the dashboard shows coordinates.
+- State is in memory: restarting the server clears profiles and alerts. The pendant can re-register with **Resume saved profile**.
+- If the browser can't get a GPS fix, the demo uses a fixed location in Kolkata and labels it "demo location".
+
+## Host it (live link)
+
+The repo includes `render.yaml`. On [Render](https://render.com): **New → Blueprint**, pick this GitHub repo, deploy on the free plan. Render builds the Dockerfile and gives an https URL, so the microphone works there. Set `PUBLIC_URL` to that URL so SMS links point to it. (Free instances sleep when idle; the first visit can take about 30 s.)

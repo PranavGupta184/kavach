@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kavach pendant simulator</title>
+  <meta name="description" content="The Kavach pendant, simulated in your browser: voice setup in your language, then silent listening for your secret sentence.">
+  <meta name="theme-color" content="#231c47">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app pendant-page">
+  <header class="appbar">
+    <a class="wordmark" href="/"><span lang="hi">कवच</span> Kavach</a>
+    <span class="appbar-title">Pendant simulator</span>
+    <a class="appbar-link" href="/dashboard.html" target="kavach-dashboard">Open the family dashboard</a>
+  </header>
+
+  <main class="sim">
+    <div class="device" id="device" aria-live="polite">
+      <div class="device-notch" aria-hidden="true"></div>
+
+      <!-- Intro -->
+      <section class="screen intro" id="s-intro">
+        <svg class="locket-mark" viewBox="0 0 120 150" aria-hidden="true">
+          <path d="M60 4 v20" />
+          <circle cx="60" cy="30" r="6" />
+          <circle cx="60" cy="90" r="52" />
+          <circle cx="60" cy="90" r="40" class="inner" />
+        </svg>
+        <h1 lang="hi">कवच</h1>
+        <p class="intro-lede">Your pendant, played by this phone. Set it up by voice, then it listens silently for your sentence.</p>
+        <div class="intro-actions">
+          <button class="btn btn-primary" id="btnStart">Start voice setup</button>
+          <button class="btn btn-ghost" id="btnResume" hidden>Resume saved profile</button>
+        </div>
+        <p class="intro-note" id="introNote">Works in Chrome or Edge. Allow the microphone when asked.</p>
+      </section>
+
+      <!-- Voice setup -->
+      <section class="screen setup" id="s-setup" hidden>
+        <ol class="steps" id="steps" aria-label="Setup progress">
+          <li>Language</li><li>Name</li><li>Contacts</li><li>Sentence</li><li>Second sentence</li><li>PIN</li><li>Test</li>
+        </ol>
+        <p class="prompt" id="prompt"></p>
+        <div class="listen" id="listen" hidden><span class="mic-dot" aria-hidden="true"></span><span id="listenState">Listening</span></div>
+        <p class="heard" id="heard" aria-live="polite"></p>
+        <div class="reps" id="reps" hidden aria-label="Repetitions"><span></span><span></span><span></span></div>
+        <div class="fallback" id="fallback"></div>
+        <dl class="summary" id="summary"></dl>
+      </section>
+
+      <!-- Armed: never changes, even during an alert -->
+      <section class="screen armed" id="s-armed" hidden>
+        <svg class="armed-locket" viewBox="0 0 120 150" aria-hidden="true">
+          <path d="M60 4 v20" />
+          <circle cx="60" cy="30" r="6" />
+          <circle cx="60" cy="90" r="52" />
+        </svg>
+      </section>
+
+      <!-- After "Mark safe": her spoken account -->
+      <section class="screen report" id="s-report" hidden>
+        <p class="prompt" id="reportPrompt"></p>
+        <div class="listen" id="reportListen"><span class="mic-dot" aria-hidden="true"></span><span>Listening</span></div>
+        <div class="account" id="account" aria-live="polite"></div>
+        <p class="heard" id="reportInterim"></p>
+        <div class="report-actions">
+          <button class="btn btn-primary" id="btnFinish">Finish</button>
+        </div>
+        <div class="report-done" id="reportDone" hidden>
+          <p id="reportDoneText"></p>
+          <a class="btn btn-ghost" id="reportDownload" href="#" download>Download draft (.txt)</a>
+          <button class="btn btn-primary" id="btnRearm">Arm Kavach again</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="controls" aria-label="Simulator controls">
+      <h2>Simulator controls</h2>
+      <p class="muted">These sit outside the pendant. The real pendant has no screen and no buttons.</p>
+
+      <div class="status" id="status">
+        <p id="statusLine">No profile yet.</p>
+        <p id="statusSub" class="muted"></p>
+      </div>
+
+      <button class="btn btn-ghost btn-block" id="btnDemo">Load demo profile</button>
+      <p class="muted small">Priya, Hindi. Alert: <em>Maa ko bol dena dal bana le</em>. Escalate: <em>Aaj baarish bahut tez hai</em>. PIN 1234.</p>
+
+      <label class="switch">
+        <input type="checkbox" id="phoneOff">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span><strong>Phone disconnected</strong><br><span class="muted small">As if her phone was snatched. Alerts continue via the pendant SIM (simulated).</span></span>
+      </label>
+
+      <details class="debug" id="debug">
+        <summary>Debug</summary>
+        <form id="simForm" class="sim-form">
+          <label for="simText">Simulate speech</label>
+          <div class="sim-row">
+            <input id="simText" type="text" autocomplete="off" placeholder="Type what she says">
+            <button class="btn btn-small" type="submit">Say it</button>
+          </div>
+          <div class="chips" id="simChips"></div>
+        </form>
+        <div class="scores">
+          <div><span>Alert sentence</span><meter id="mAlert" min="0" max="1" low="0.5" high="0.75" optimum="1" value="0"></meter><output id="oAlert">0.00</output></div>
+          <div><span>Second sentence</span><meter id="mEsc" min="0" max="1" low="0.5" high="0.75" optimum="1" value="0"></meter><output id="oEsc">0.00</output></div>
+          <p class="muted small" id="heightened">Alert at 0.75, or two hits at 0.6 within 6 s. A near miss (0.5) lowers the bar to 0.6 for 30 s.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="otherSpeaker"> Someone else is speaking (speaker check fails, simulated)</label>
+        <p class="small muted" id="lastHeard"></p>
+        <ol class="log" id="log"></ol>
+        <button class="btn btn-small btn-ghost" id="btnForget" type="button">Forget saved profile</button>
+      </details>
+
+      <p class="emergency small">Kavach is a prototype, not an emergency service. In an emergency in India, dial <strong>112</strong>.</p>
+    </aside>
+  </main>
+
+  <script src="/js/match.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/pendant.js"></script>
+</body>
+</html>

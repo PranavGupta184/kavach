@@ -1,0 +1,14 @@
+services:
+  kavach:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. The app starts and works with none of these set.
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID:-}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:-}
+      - TWILIO_FROM=${TWILIO_FROM:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-}
+    restart: unless-stopped
