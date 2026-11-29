@@ -671,15 +671,26 @@
     await V.speak(t('reportIntro'), locale());
     if (state.mode !== 'report' || reportFinished) return;
     state.listener = V.startContinuous(locale(), (text, isFinal) => {
-      if (reportFinished) return;
-      if (!isFinal) { $('reportInterim').textContent = text; return; }
-      $('reportInterim').textContent = '';
-      const stripped = I.stripDone(lang(), text);
-      if (stripped !== null) {
-        if (stripped) addAccount(stripped);
-        finishReport();
-      } else if (text.trim()) addAccount(text.trim());
+      if (!isFinal) { if (!reportFinished) $('reportInterim').textContent = text; return; }
+      reportText(text);
     });
+  }
+
+  function reportText(text) {
+    if (reportFinished) return;
+    $('reportInterim').textContent = '';
+    const stripped = I.stripDone(lang(), text);
+    if (stripped !== null) {
+      if (stripped) addAccount(stripped);
+      finishReport();
+    } else if (text.trim()) addAccount(text.trim());
+  }
+
+  /** Simulated speech: in report mode it is never dropped, even while the prompt is spoken. */
+  function simulate(text) {
+    if (V.inject(text)) return;
+    if (state.mode === 'report' && !reportFinished) { V.stopSpeaking(); reportText(text); return; }
+    log('Nothing is listening right now');
   }
 
   function addAccount(text) {
@@ -797,8 +808,7 @@
       e.preventDefault();
       const text = $('simText').value.trim();
       if (!text) return;
-      const to = V.inject(text);
-      if (!to) log('Nothing is listening right now');
+      simulate(text);
       $('simText').value = '';
     };
     const chips = [
@@ -814,7 +824,7 @@
       b.className = 'chip';
       b.textContent = label;
       b.title = text;
-      b.onclick = () => { if (!V.inject(text)) log('Nothing is listening right now'); };
+      b.onclick = () => simulate(text);
       $('simChips').append(b);
     }
 
