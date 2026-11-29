@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="site">
   <a class="skip" href="#main">Skip to content</a>
@@ -81,8 +82,8 @@
         <h2 id="problem-h">When it happens, her hands are held and her phone is the first thing taken.</h2>
         <div>
           <div class="stats">
-            <p class="stat"><span class="stat-n">4,41,534</span><span class="stat-t">crimes against women were recorded by police in India in 2024. That is about 1,200 every day.</span></p>
-            <p class="stat"><span class="stat-n">96.5%</span><span class="stat-t">of people accused of rape were known to the victim. So Kavach never alerts “all family” by default. She chooses who hears.</span></p>
+            <p class="stat"><span class="stat-n" data-count="441534">4,41,534</span><span class="stat-t">crimes against women were recorded by police in India in 2024. That is about 1,200 every day.</span></p>
+            <p class="stat"><span class="stat-n" data-count="96.5" data-decimals="1" data-suffix="%">96.5%</span><span class="stat-t">of people accused of rape were known to the victim. So Kavach never alerts “all family” by default. She chooses who hears.</span></p>
           </div>
           <p class="prose">An SOS app needs her to unlock a phone and tap. That is exactly what she can’t do.</p>
           <p class="source">Sources: NCRB, Crime in India 2024 (as reported by ThePrint); NCRB 2021 (as reported by Jurist).</p>
@@ -266,18 +267,6 @@
     </div>
   </footer>
 
-  <script>
-    // One orchestrated moment: the sentence is "heard" word by word, then the SMS arrives.
-    (function () {
-      var hero = document.querySelector('.hero');
-      var words = document.querySelectorAll('.sentence .w');
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) { hero.classList.add('heard', 'sent'); words.forEach(function (w) { w.classList.add('on'); }); return; }
-      hero.classList.add('listening');
-      words.forEach(function (w, i) { setTimeout(function () { w.classList.add('on'); }, 700 + i * 260); });
-      setTimeout(function () { hero.classList.add('heard'); }, 700 + words.length * 260 + 150);
-      setTimeout(function () { hero.classList.add('sent'); }, 700 + words.length * 260 + 900);
-    })();
-  </script>
+  <script src="/js/site.js"></script>
 </body>
 </html>
