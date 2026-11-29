@@ -147,8 +147,8 @@
     const icon = L.divIcon({ className: 'pulse-marker', iconSize: [22, 22], html: '<span></span>' });
     if (!state.marker) {
       state.marker = L.marker(pts[pts.length - 1], { icon }).addTo(state.map);
-      state.trail = L.polyline(pts, { color: '#3d2f8f', weight: 3, opacity: 0.6 }).addTo(state.map);
-      state.circle = L.circle(pts[pts.length - 1], { radius: last.accuracy || 30, color: '#3d2f8f', weight: 1, fillOpacity: 0.08 }).addTo(state.map);
+      state.trail = L.polyline(pts, { color: '#a3195a', weight: 3, opacity: 0.6 }).addTo(state.map);
+      state.circle = L.circle(pts[pts.length - 1], { radius: last.accuracy || 30, color: '#a3195a', weight: 1, fillOpacity: 0.08 }).addTo(state.map);
     } else {
       state.marker.setLatLng(pts[pts.length - 1]);
       state.trail.setLatLngs(pts);
