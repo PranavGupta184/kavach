@@ -4,6 +4,14 @@
 
 Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday access for all**.
 
+**Live demo:** _link added after deploy_
+
+![Kavach website: the secret sentence "Did the tailor finish my green kurta?"](docs/website.webp)
+
+| The pendant (setup by voice, then dark) | The family dashboard during an alert |
+| --- | --- |
+| <img src="public/img/pendant-setup.webp" width="200" alt="Pendant setup"> <img src="public/img/pendant-armed.webp" width="200" alt="Pendant armed and dark"> | <img src="public/img/dashboard.webp" alt="Family dashboard with live map, transcript and simulated 112/181 panels"> |
+
 > Kavach is a prototype, not an emergency service. **In an emergency in India, dial 112.** The pendant hardware, its SIM, the 112/181 links and the speaker check are simulated and labelled as such.
 
 ## Run it (one command, no keys)
