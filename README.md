@@ -104,7 +104,3 @@ npm test
 - Map tiles load from the internet (OpenStreetMap). Offline, the dashboard shows coordinates.
 - State is in memory: restarting the server clears profiles and alerts. The pendant can re-register with **Resume saved profile**.
 - If the browser can't get a GPS fix, the demo uses a fixed location in Kolkata and labels it "demo location".
-
-## Host it (live link)
-
-The repo includes `render.yaml`. On [Render](https://render.com): **New → Blueprint**, pick this GitHub repo, deploy on the free plan. Render builds the Dockerfile and gives an https URL, so the microphone works there. Set `PUBLIC_URL` to that URL so SMS links point to it. (Free instances sleep when idle; the first visit can take about 30 s.)
