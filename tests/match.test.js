@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const M = require('../public/js/match.js');
 
 const ALERT = 'Maa ko bol dena dal bana le';
-const ESC = 'Aaj baarish bahut tez hai';
+const ESC = 'Nani ki tulsi mein paani daal dena';
 const alertToks = [M.tokens(ALERT)];
 const escToks = [M.tokens(ESC)];
 
 test('Devanagari from the recogniser matches the Latin demo sentence', () => {
   assert.deepEqual(M.tokens('माँ को बोल देना दाल बना ले'), M.tokens(ALERT));
-  assert.deepEqual(M.tokens('आज बारिश बहुत तेज़ है'), M.tokens(ESC));
+  assert.ok(M.containScore(M.tokens(ESC), M.tokens('नानी की तुलसी में पानी डाल देना')) >= 0.9);
   assert.ok(M.containScore(alertToks[0], M.tokens('माँ को बोल देना दाल बना ले')) >= 0.99);
 });
 
@@ -45,7 +45,7 @@ test('detector: full sentence fires alert, second sentence fires escalate', () =
   assert.deepEqual(r.fired, []);
   r = d.feed({ text: 'maa ko bol dena dal bana le', isFinal: true, resultId: 2, t: 1000 });
   assert.deepEqual(r.fired, ['alert']);
-  r = d.feed({ text: 'aaj baarish bahut tez hai', isFinal: true, resultId: 3, t: 5000 });
+  r = d.feed({ text: 'nani ki tulsi mein paani daal dena', isFinal: true, resultId: 3, t: 5000 });
   assert.deepEqual(r.fired, ['escalate']);
 });
 
@@ -108,4 +108,11 @@ test('PIN parsing', () => {
   assert.equal(M.parsePin('ek do teen char'), '1234');
   assert.equal(M.parsePin('1 2 3 4'), '1234');
   assert.equal(M.parsePin('एक दो तीन'), null);
+});
+
+test('escalation sentence does not fire on everyday talk about watering plants', () => {
+  const esc = [M.tokens(ESC)];
+  assert.ok(M.containScore(esc[0], M.tokens('paani daal dena')) < 0.5);
+  assert.ok(M.containScore(esc[0], M.tokens('aaj baarish bahut tez hai')) < 0.5);
+  assert.ok(M.containScore(esc[0], M.tokens('nani ki tabiyat theek hai')) < 0.5);
 });

@@ -80,9 +80,12 @@
     <section class="band problem" aria-labelledby="problem-h">
       <div class="wrap two">
         <h2 id="problem-h">When it happens, her hands are held and her phone is the first thing taken.</h2>
-        <div class="prose">
-          <p>Police in India recorded <span class="fig">4,41,534</span> crimes against women in 2024, about 1,200 every day. An SOS app needs her to unlock a phone and tap. That is exactly what she can’t do.</p>
-          <p>In <span class="fig">96.5%</span> of rape cases, the accused was someone she knew. So Kavach never alerts “all family” by default. She chooses who hears.</p>
+        <div>
+          <div class="stats">
+            <p class="stat"><span class="stat-n">4,41,534</span><span class="stat-t">crimes against women were recorded by police in India in 2024. That is about 1,200 every day.</span></p>
+            <p class="stat"><span class="stat-n">96.5%</span><span class="stat-t">of people accused of rape were known to the victim. So Kavach never alerts “all family” by default. She chooses who hears.</span></p>
+          </div>
+          <p class="prose">An SOS app needs her to unlock a phone and tap. That is exactly what she can’t do.</p>
           <p class="source">Sources: NCRB, Crime in India 2024 (as reported by ThePrint); NCRB 2021 (as reported by Jurist).</p>
         </div>
       </div>
@@ -107,7 +110,7 @@
             <div class="does">The pendant makes no sound and shows nothing. Within seconds her people get an SMS with her location, then a live map, what was said, and 10-second audio clips.</div>
           </li>
           <li>
-            <div class="says"><span class="who">If it gets worse</span><q lang="hi">Aaj baarish bahut tez hai.</q><span class="gloss">“It’s raining really hard today.”</span></div>
+            <div class="says"><span class="who">If it gets worse</span><q lang="hi">Nani ki tulsi mein paani daal dena.</q><span class="gloss">“Water Nani’s tulsi plant.”</span></div>
             <div class="does">A second sentence flags 112 Police and the 181 Women Helpline. In this prototype that link is simulated, and labelled so.</div>
           </li>
           <li>
@@ -175,6 +178,28 @@
       </div>
     </section>
 
+    <section class="band working" aria-labelledby="working-h">
+      <div class="wrap">
+        <h2 id="working-h">This is the real prototype, running</h2>
+        <p class="section-lede">Screenshots from the app you can start with one command. Left, the pendant: set up by voice, then dark and still. Right, the dashboard her family sees after she says both sentences.</p>
+        <div class="working-grid">
+          <figure class="shot shot-pendant">
+            <img src="/img/pendant-setup.webp" width="400" height="761" alt="Pendant setup: Kavach reads back Mummy's number and asks to confirm, with progress shown as beads on a chain" loading="lazy">
+            <figcaption>Setup, by voice</figcaption>
+          </figure>
+          <figure class="shot shot-pendant">
+            <img src="/img/pendant-armed.webp" width="400" height="761" alt="Pendant armed: a dark, still locket that shows nothing" loading="lazy">
+            <figcaption>Armed, during an alert</figcaption>
+          </figure>
+          <figure class="shot shot-dash">
+            <div class="browser" aria-hidden="true"><span></span><span></span><span></span><em>localhost:3000/dashboard</em></div>
+            <img src="/img/dashboard.webp" width="1100" height="860" alt="Family dashboard: Priya needs help, live map of her location, phone disconnected banner, 112 Police and 181 Women Helpline panels lit and marked simulated" loading="lazy">
+            <figcaption>Her family’s dashboard, a few seconds later</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="band pendant" id="pendant" aria-labelledby="pendant-h">
       <div class="wrap two">
         <figure class="locket-fig">
@@ -220,7 +245,7 @@
           <li>Say <q lang="hi">Dal bana le maa ko bol dena</q>. The words are shuffled, so nothing happens.</li>
           <li>Say <q lang="hi">Maa ko bol dena dal bana le</q>. The pendant stays blank; the dashboard lights up with the map, SMS and transcript.</li>
           <li>Tick <strong>Phone disconnected</strong>. The alert carries on via the pendant SIM (simulated).</li>
-          <li>Say <q lang="hi">Aaj baarish bahut tez hai</q>. The 112 and 181 panels light up, marked simulated.</li>
+          <li>Say <q lang="hi">Nani ki tulsi mein paani daal dena</q>. The 112 and 181 panels light up, marked simulated.</li>
           <li>On the dashboard, enter PIN <strong>1234</strong> and press <strong>Mark safe</strong>. Then tell the pendant what happened and end with <q lang="hi">bas</q>.</li>
         </ol>
         <p class="note">No microphone? Open <strong>Debug</strong> on the pendant page and use <strong>Simulate speech</strong>.</p>

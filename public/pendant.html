@@ -21,18 +21,30 @@
 
   <main class="sim">
     <div class="device" id="device" aria-live="polite">
-      <div class="device-notch" aria-hidden="true"></div>
+      <div class="pendant-head" aria-hidden="true">
+        <svg class="head-locket" viewBox="0 0 300 300">
+          <path class="chain" d="M40 0 Q150 92 260 0" />
+          <circle class="ring r1" cx="150" cy="178" r="96" />
+          <circle class="ring r2" cx="150" cy="178" r="96" />
+          <circle class="bail" cx="150" cy="70" r="9" />
+          <circle class="body" cx="150" cy="178" r="88" />
+          <circle class="rim" cx="150" cy="178" r="74" />
+          <g class="filigree">
+            <circle cx="150" cy="178" r="44" />
+            <path d="M150 134 C176 154 176 202 150 222 C124 202 124 154 150 134Z" />
+            <path d="M106 178 C126 152 174 152 194 178 C174 204 126 204 106 178Z" />
+          </g>
+          <circle class="mic" cx="150" cy="96" r="3" />
+        </svg>
+      </div>
+      <ol class="steps" id="steps" aria-label="Setup progress">
+        <li>Language</li><li>Name</li><li>Contacts</li><li>Sentence</li><li>Second sentence</li><li>PIN</li><li>Test</li>
+      </ol>
 
       <!-- Intro -->
       <section class="screen intro" id="s-intro">
-        <svg class="locket-mark" viewBox="0 0 120 150" aria-hidden="true">
-          <path d="M60 4 v20" />
-          <circle cx="60" cy="30" r="6" />
-          <circle cx="60" cy="90" r="52" />
-          <circle cx="60" cy="90" r="40" class="inner" />
-        </svg>
         <h1 lang="hi">कवच</h1>
-        <p class="intro-lede">Your pendant, played by this phone. Set it up by voice, then it listens silently for your sentence.</p>
+        <p class="intro-lede">This screen plays the pendant. Kavach will ask you a few questions out loud. Answer by speaking, and it will learn your secret sentence.</p>
         <div class="intro-actions">
           <button class="btn btn-primary" id="btnStart">Start voice setup</button>
           <button class="btn btn-ghost" id="btnResume" hidden>Resume saved profile</button>
@@ -42,9 +54,6 @@
 
       <!-- Voice setup -->
       <section class="screen setup" id="s-setup" hidden>
-        <ol class="steps" id="steps" aria-label="Setup progress">
-          <li>Language</li><li>Name</li><li>Contacts</li><li>Sentence</li><li>Second sentence</li><li>PIN</li><li>Test</li>
-        </ol>
         <p class="prompt" id="prompt"></p>
         <div class="listen" id="listen" hidden><span class="mic-dot" aria-hidden="true"></span><span id="listenState">Listening</span></div>
         <p class="heard" id="heard" aria-live="polite"></p>
@@ -55,11 +64,6 @@
 
       <!-- Armed: never changes, even during an alert -->
       <section class="screen armed" id="s-armed" hidden>
-        <svg class="armed-locket" viewBox="0 0 120 150" aria-hidden="true">
-          <path d="M60 4 v20" />
-          <circle cx="60" cy="30" r="6" />
-          <circle cx="60" cy="90" r="52" />
-        </svg>
       </section>
 
       <!-- After "Mark safe": her spoken account -->
@@ -89,7 +93,7 @@
       </div>
 
       <button class="btn btn-ghost btn-block" id="btnDemo">Load demo profile</button>
-      <p class="muted small">Priya, Hindi. Alert: <em>Maa ko bol dena dal bana le</em>. Escalate: <em>Aaj baarish bahut tez hai</em>. PIN 1234.</p>
+      <p class="muted small">Priya, Hindi. Alert: <em>Maa ko bol dena dal bana le</em>. Escalate: <em>Nani ki tulsi mein paani daal dena</em>. PIN 1234.</p>
 
       <label class="switch">
         <input type="checkbox" id="phoneOff">

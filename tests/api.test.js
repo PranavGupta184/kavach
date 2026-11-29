@@ -74,7 +74,7 @@ test('full alert lifecycle', async () => {
   assert.equal(got.headers.get('content-type'), 'audio/webm');
   assert.equal((await got.arrayBuffer()).byteLength, clip.length);
 
-  const esc = await call('POST', `/api/alerts/${id}/escalate`, { trigger: 'Aaj baarish bahut tez hai' });
+  const esc = await call('POST', `/api/alerts/${id}/escalate`, { trigger: 'Nani ki tulsi mein paani daal dena' });
   assert.equal(esc.data.escalated, true);
 
   // Report is locked until she is marked safe

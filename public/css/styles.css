@@ -181,6 +181,25 @@ q { quotes: '“' '”' '‘' '’'; }
 .note { color: var(--ink-soft); max-width: 44rem; }
 
 .problem { background: var(--paper); }
+.stats { display: grid; gap: 1.6rem; margin-bottom: 1.6rem; }
+.stat { margin: 0; display: grid; grid-template-columns: clamp(10rem, 17vw, 14.5rem) minmax(0, 1fr); gap: 1.5rem; align-items: baseline; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+.stat-n { font-family: var(--serif); font-size: clamp(2.3rem, 3.9vw, 3.3rem); line-height: 1; color: var(--rani); }
+.stat-t { color: var(--ink-soft); max-width: 26rem; }
+
+.working { background: var(--raat); color: var(--on-dark); overflow: hidden; }
+.working .section-lede { color: var(--on-dark-soft); }
+.working-grid { display: grid; grid-template-columns: 0.62fr 0.62fr 2fr; gap: clamp(0.8rem, 2vw, 1.6rem); align-items: end; }
+.shot { margin: 0; }
+.shot img { width: 100%; height: auto; display: block; }
+.shot figcaption { font-size: 0.88rem; color: var(--on-dark-muted); margin-top: 0.7rem; }
+.shot-pendant img { border-radius: 90px 90px 16px 16px; box-shadow: 0 0 0 1px rgba(251, 243, 247, 0.12); }
+.shot-dash .browser { border-radius: 14px 14px 0 0; }
+.shot-dash img { border-radius: 0 0 14px 14px; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7); }
+.browser { display: flex; align-items: center; gap: 6px; padding: 0.55rem 0.8rem; background: var(--silver-2); }
+.browser span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.browser em { font-style: normal; font-size: 0.78rem; color: var(--muted); margin-left: 0.6rem; }
+
+.hero-locket { filter: drop-shadow(0 0 60px rgba(242, 92, 152, 0.18)); }
 
 /* What she says / what Kavach does */
 .flow { list-style: none; margin: 0; padding: 0; counter-reset: step; border-top: 1px solid var(--line); }
@@ -259,6 +278,9 @@ q { quotes: '“' '”' '‘' '’'; }
 @media (max-width: 860px) {
   .hero-row, .wrap.two { grid-template-columns: 1fr; }
   .hero-stage { grid-template-columns: 1fr; }
+  .working-grid { grid-template-columns: 1fr 1fr; }
+  .shot-dash { grid-column: 1 / -1; }
+  .stat { grid-template-columns: 1fr; gap: 0.4rem; }
   .hero-locket { display: none; }
   .sms-card { justify-self: start; }
   .flow li { grid-template-columns: 2rem minmax(0, 1fr); }
@@ -290,35 +312,57 @@ body.app { background: var(--silver); min-height: 100vh; display: flex; flex-dir
   justify-content: center; align-items: start; padding: clamp(1rem, 3vw, 2.5rem);
 }
 .device {
-  width: min(390px, 100%); min-height: 720px; height: calc(100vh - 140px); max-height: 820px;
-  background: var(--paper); border-radius: 44px; border: 10px solid #1d0f21;
-  box-shadow: 0 30px 60px -30px rgba(29, 26, 44, 0.55);
-  position: relative; overflow: hidden; display: flex;
+  width: 400px; max-width: 100%; min-height: 720px; height: calc(100vh - 140px); max-height: 840px;
+  background: var(--paper); border-radius: 200px 200px 28px 28px;
+  box-shadow: 0 0 0 1px var(--line), 0 40px 70px -40px rgba(43, 22, 49, 0.6);
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
 }
-.device-notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 96px; height: 24px; border-radius: 12px; background: #1d0f21; z-index: 2; }
-.screen { flex: 1; display: flex; flex-direction: column; padding: 3rem 1.4rem 1.4rem; overflow-y: auto; }
+/* The pendant itself, always at the top. It stays still unless it is listening during setup. */
+.pendant-head { background: var(--raat); padding: 1.6rem 0 0.4rem; display: flex; justify-content: center; flex: none; transition: flex 0.6s ease, background-color 0.6s ease; }
+.head-locket { width: 168px; height: auto; overflow: visible; }
+.head-locket .chain { fill: none; stroke: var(--on-dark-muted); stroke-width: 2.4; stroke-dasharray: 1 7; stroke-linecap: round; }
+.head-locket .bail { fill: none; stroke: var(--on-dark-soft); stroke-width: 4; }
+.head-locket .body { fill: #3a1f40; stroke: var(--on-dark-soft); stroke-width: 3; }
+.head-locket .rim { fill: none; stroke: rgba(251, 243, 247, 0.14); stroke-width: 6; }
+.head-locket .filigree { fill: none; stroke: var(--rani-bright); stroke-width: 2; opacity: 0.75; }
+.head-locket .mic { fill: var(--rani-bright); }
+.head-locket .ring { fill: none; stroke: var(--rani-bright); stroke-width: 2; opacity: 0; transform-origin: 150px 178px; }
+.device.is-listening .head-locket .ring { animation: hear 1.5s ease-out infinite; }
+.device.is-listening .head-locket .r2 { animation-delay: 0.5s; }
+.device.is-listening .head-locket .mic { animation: blink 1.5s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
 
-.intro { justify-content: center; align-items: flex-start; }
-.locket-mark { width: 74px; margin-bottom: 1rem; }
-.locket-mark path, .locket-mark circle { fill: none; stroke: var(--raat); stroke-width: 3; }
-.locket-mark .inner { stroke: var(--rani); stroke-width: 2; }
-.intro h1 { font-family: var(--serif); font-weight: 400; font-size: 3.4rem; line-height: 1.1; margin: 0; color: var(--raat); }
-.intro-lede { font-size: 1.15rem; color: var(--ink-soft); margin: 0.6rem 0 1.8rem; }
-.intro-actions { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
-.intro-note { font-size: 0.88rem; color: var(--muted); margin-top: 1.4rem; }
+/* Setup progress: beads on her chain */
+.steps { list-style: none; display: flex; justify-content: center; gap: 14px; padding: 0.2rem 0 1rem; margin: 0; background: var(--raat); position: relative; flex: none; }
+.steps::before { content: ''; position: absolute; left: 50%; top: calc(0.2rem + 5px); width: calc(6 * 26px); transform: translateX(-50%); height: 1.5px; background: var(--on-dark-muted); opacity: 0.6; }
+.steps li { width: 12px; height: 12px; border-radius: 50%; background: var(--raat); border: 1.5px solid var(--on-dark-muted); font-size: 0; position: relative; transition: background-color 0.3s, border-color 0.3s, transform 0.3s; }
+.steps li.done { background: var(--on-dark-soft); border-color: var(--on-dark-soft); }
+.steps li.current { background: var(--rani-bright); border-color: var(--rani-bright); transform: scale(1.35); }
+.device:not(.mode-setup) .steps { display: none; }
+
+.screen { flex: 1; display: flex; flex-direction: column; padding: 1.6rem 1.5rem 1.4rem; overflow-y: auto; min-height: 0; }
+
+.intro { justify-content: flex-start; align-items: flex-start; }
+.intro h1 { font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.1; margin: 0.4rem 0 0; color: var(--raat); }
+.intro-lede { font-size: 1.1rem; color: var(--ink-soft); margin: 0.6rem 0 1.6rem; }
+.intro-actions { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; margin-top: auto; }
+.intro-note { font-size: 0.88rem; color: var(--muted); margin-top: 1rem; }
 .intro-note.warn, .warn { color: var(--alert); }
 
-.steps { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0; margin: 0 0 1.4rem; }
-.steps li { height: 4px; border-radius: 2px; background: var(--silver-2); font-size: 0; }
-.steps li.done { background: var(--raat); }
-.steps li.current { background: var(--rani); }
+/* Armed: the pendant fills the screen, dark and still. Nothing here ever updates. */
+.device.mode-armed { background: #170b1a; }
+.device.mode-armed .pendant-head { flex: 1; align-items: center; background: #170b1a; padding: 0; }
+.device.mode-armed .head-locket { width: 190px; opacity: 0.28; }
+.device.mode-armed .head-locket .filigree, .device.mode-armed .head-locket .mic { stroke: var(--on-dark-muted); fill: none; }
+.device.mode-armed .head-locket .ring { display: none; }
 
-.prompt { font-family: var(--serif); font-size: 1.55rem; line-height: 1.35; margin: 0 0 1rem; color: var(--ink); }
+.prompt { font-family: var(--serif); font-size: 1.5rem; line-height: 1.4; margin: 0 0 0.8rem; color: var(--ink); }
 .listen { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--neel); font-weight: 500; font-size: 0.95rem; margin-bottom: 0.4rem; }
 .mic-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rani); box-shadow: 0 0 0 0 rgba(194, 31, 102, 0.5); animation: breathe 1.6s infinite; }
 .listen.typed .mic-dot { animation: none; background: var(--muted); }
 @keyframes breathe { 0% { box-shadow: 0 0 0 0 rgba(194,31,102,0.5); } 70% { box-shadow: 0 0 0 12px rgba(194,31,102,0); } 100% { box-shadow: 0 0 0 0 rgba(194,31,102,0); } }
-.heard { color: var(--ink-soft); min-height: 1.6em; margin: 0.2rem 0 0.8rem; font-size: 1.05rem; }
+.heard { color: var(--ink); min-height: 1.6em; margin: 0.4rem 0 0.9rem; font-size: 1.15rem; font-family: var(--serif); }
+.heard:not(:empty) { padding-left: 0.8rem; border-left: 3px solid var(--rani); }
 
 .reps { display: flex; gap: 6px; margin-bottom: 1rem; }
 .reps span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); }
@@ -345,9 +389,6 @@ body.app { background: var(--silver); min-height: 100vh; display: flex; flex-dir
 .summary dd { margin: 0; white-space: pre-line; }
 
 /* Armed: a dark, unchanging face. Nothing here ever updates. */
-.screen.armed { background: #170b1a; align-items: center; justify-content: center; }
-.armed-locket { width: 120px; opacity: 0.18; }
-.armed-locket path, .armed-locket circle { fill: none; stroke: #9a7d90; stroke-width: 2; }
 
 .report .account { font-size: 1.05rem; }
 .report .account p { margin: 0 0 0.5rem; padding-left: 0.8rem; border-left: 3px solid var(--rani); }
@@ -361,7 +402,7 @@ body.app { background: var(--silver); min-height: 100vh; display: flex; flex-dir
 .status p { margin: 0; }
 #statusLine { font-weight: 500; }
 
-.switch { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: start; cursor: pointer; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; }
+.switch { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: start; cursor: pointer; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch-track { width: 44px; height: 26px; border-radius: 13px; background: var(--silver-2); border: 1.5px solid var(--line); position: relative; margin-top: 2px; transition: background 0.15s; }
 .switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.15s; }
@@ -388,9 +429,7 @@ body.app { background: var(--silver); min-height: 100vh; display: flex; flex-dir
 
 @media (max-width: 780px) {
   .sim { grid-template-columns: 1fr; padding: 0; gap: 1rem; }
-  .device { width: 100%; border-radius: 0; border: 0; height: auto; min-height: calc(100svh - 52px); max-height: none; box-shadow: none; }
-  .device-notch { display: none; }
-  .screen { padding-top: 1.6rem; }
+  .device { width: 100%; border-radius: 0 0 0 0; height: auto; min-height: calc(100svh - 52px); max-height: none; box-shadow: none; }
   .controls { padding: 0 1rem 2rem; }
 }
 

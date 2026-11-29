@@ -32,7 +32,7 @@ Without Docker: `npm install && npm start` (Node 20+), then open http://localhos
 3. Say **"Dal bana le maa ko bol dena"** (shuffled words). Nothing happens.
 4. Say **"Maa ko bol dena dal bana le"**. The pendant stays blank; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
 5. Tick **Phone disconnected** on the pendant. The alert continues "via pendant SIM (simulated)".
-6. Say **"Aaj baarish bahut tez hai"**. The 112 and 181 panels light up, marked SIMULATED.
+6. Say **"Nani ki tulsi mein paani daal dena"** ("water Nani's tulsi plant"). The 112 and 181 panels light up, marked SIMULATED.
 7. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
 8. The pendant asks what happened. Speak a sentence or two and end with **"bas"** (or tap Finish). A complaint draft appears on the dashboard, downloadable as .txt.
 

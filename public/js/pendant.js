@@ -18,7 +18,7 @@
     contacts: [{ name: 'Mummy', phone: '9830012345' }, { name: 'Didi', phone: '9876543210' }],
     phrases: {
       alert: ['Maa ko bol dena dal bana le', 'माँ को बोल देना दाल बना ले', 'maa ko bol dena daal bana le'],
-      escalate: ['Aaj baarish bahut tez hai', 'आज बारिश बहुत तेज़ है', 'aaj barish bahut tez hai'],
+      escalate: ['Nani ki tulsi mein paani daal dena', 'नानी की तुलसी में पानी डाल देना', 'nani ki tulsi mein pani dal dena'],
     },
     pin: '1234',
   };
@@ -48,6 +48,8 @@
 
   function show(id) {
     for (const s of screens) $(s).hidden = s !== id;
+    const dev = $('device');
+    dev.className = `device mode-${id.slice(2)}`;
   }
   function lang() { return (state.profile && state.profile.lang) || 'hi'; }
   function locale() { return I.LANGS[lang()].locale; }
@@ -114,6 +116,7 @@
 
   function setListening(on, label) {
     $('listen').hidden = !on;
+    $('device').classList.toggle('is-listening', !!on && V.usable);
     $('listenState').textContent = label || (V.usable ? 'Listening' : 'Tap or type your answer below');
     $('listen').classList.toggle('typed', !V.usable);
   }
@@ -236,7 +239,7 @@
     }).then((ans) => {
       setListening(false);
       guard(flow);
-      if (ans.text && !ans.text.startsWith('lang:') && ans.text !== '__skip__') $('heard').textContent = `“${ans.text}”`;
+      if (ans.text && !ans.text.startsWith('lang:') && ans.text !== '__skip__') $('heard').textContent = ans.text;
       return ans;
     });
   }
@@ -664,6 +667,7 @@
     $('reportDone').hidden = true;
     $('btnFinish').hidden = false;
     $('reportListen').hidden = false;
+    $('device').classList.add('is-listening');
     $('reportPrompt').lang = lang();
     $('reportPrompt').textContent = t('reportIntro');
     setStatus('Marked safe by a contact', 'She can now describe what happened. End with “bas”, or tap Finish.');
@@ -706,6 +710,7 @@
     stopListening();
     $('btnFinish').hidden = true;
     $('reportListen').hidden = true;
+    $('device').classList.remove('is-listening');
     $('reportPrompt').textContent = 'Writing your complaint draft…';
     try {
       await api(`/api/alerts/${reportAlertId}/report`, { text: reportParts.join('. ') });
@@ -814,7 +819,7 @@
     const chips = [
       ['Alert sentence', 'Maa ko bol dena dal bana le'],
       ['Shuffled', 'dal bana le maa ko bol dena'],
-      ['Second sentence', 'Aaj baarish bahut tez hai'],
+      ['Second sentence', 'Nani ki tulsi mein paani daal dena'],
       ['Haan', 'haan'],
       ['Bas', 'bas'],
     ];
