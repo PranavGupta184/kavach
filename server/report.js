@@ -1,13 +1,8 @@
 /*
  * Complaint draft from her spoken account plus what Kavach recorded.
- * Default: a fixed template (no keys needed). With ANTHROPIC_API_KEY set, Claude writes a
- * cleaner English draft that quotes her own words; any failure falls back to the template.
+ * Built from a fixed template, so it needs no keys and never invents a detail.
  */
 'use strict';
-
-function mode() {
-  return process.env.ANTHROPIC_API_KEY ? 'claude' : 'template';
-}
 
 function fmtTime(iso) {
   return new Date(iso).toLocaleString('en-IN', {
@@ -85,43 +80,8 @@ function template(f) {
   return lines.join('\n');
 }
 
-async function withClaude(f) {
-  const model = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
-  const prompt = [
-    'Write a clear, formal police complaint draft in English for an Indian police station, based only on the facts below.',
-    'Quote her account in her original words, then give a faithful English translation if it is not in English.',
-    'Do not invent any fact, name, place or detail that is not in the data. Leave blanks (______) for anything missing.',
-    'Plain text only, no markdown. End with a line saying the draft must be checked before filing, and that in an emergency in India one should dial 112.',
-    '',
-    JSON.stringify(f, null, 2),
-  ].join('\n');
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': process.env.ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`Claude API ${res.status}`);
-  const data = await res.json();
-  const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
-  if (!text) throw new Error('empty response');
-  return `DRAFT COMPLAINT (written with Claude from the Kavach record; not filed with anyone)\n\n${text}`;
+function buildReport(alert, account) {
+  return { text: template(facts(alert, account)), source: 'template' };
 }
 
-async function buildReport(alert, account) {
-  const f = facts(alert, account);
-  if (mode() === 'claude') {
-    try {
-      return { text: await withClaude(f), source: 'claude' };
-    } catch (err) {
-      return { text: template(f), source: 'template', note: `Claude draft failed (${err.message}); used the template.` };
-    }
-  }
-  return { text: template(f), source: 'template' };
-}
-
-module.exports = { buildReport, mode, template, facts };
+module.exports = { buildReport, template, facts };

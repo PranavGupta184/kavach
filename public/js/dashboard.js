@@ -57,9 +57,7 @@
     box.innerHTML = '';
     box.append(
       el('span', c.smsMode === 'mock' ? 'mode mode-off' : 'mode mode-on',
-        c.smsMode === 'mock' ? 'SMS: mock outbox (Twilio key not set, nothing is really sent)' : 'SMS: sending through Twilio'),
-      el('span', c.reportMode === 'template' ? 'mode mode-off' : 'mode mode-on',
-        c.reportMode === 'template' ? 'Complaint draft: template (Claude key not set)' : 'Complaint draft: written with Claude')
+        c.smsMode === 'mock' ? 'SMS: mock outbox (Twilio key not set, nothing is really sent)' : 'SMS: sending through Twilio')
     );
   }
 
@@ -253,7 +251,7 @@
       $('reportDl').hidden = true;
       return;
     }
-    $('reportSource').textContent = (r.source === 'claude' ? 'Written with Claude from her account and the alert record.' : 'Built from her account and the alert record (template).') + (r.note ? ` ${r.note}` : '') + ' Read and correct it before filing.';
+    $('reportSource').textContent = 'Built from her account and the alert record. Read and correct it before filing.';
     $('reportText').textContent = r.text;
     $('reportDl').hidden = false;
     $('reportDl').href = `/api/alerts/${a.id}/report.txt`;

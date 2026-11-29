@@ -53,7 +53,7 @@ function view(alert) {
 }
 
 function config() {
-  return { smsMode: sms.mode(), reportMode: report.mode() };
+  return { smsMode: sms.mode() };
 }
 
 // ------------------------------------------------------------------ live stream
@@ -332,7 +332,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Kavach is running on http://localhost:${PORT}`);
-    console.log(`SMS: ${sms.mode() === 'mock' ? 'mock outbox (Twilio key not set)' : 'Twilio'} | Complaint draft: ${report.mode() === 'template' ? 'template (Claude key not set)' : 'Claude'}`);
+    console.log(`SMS: ${sms.mode() === 'mock' ? 'mock outbox (Twilio key not set)' : 'Twilio'}`);
   });
 }
 

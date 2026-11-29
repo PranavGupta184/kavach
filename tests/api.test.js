@@ -3,7 +3,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 delete process.env.TWILIO_ACCOUNT_SID;
-delete process.env.ANTHROPIC_API_KEY;
 const app = require('../server/index.js');
 
 let server;

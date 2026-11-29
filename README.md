@@ -28,7 +28,7 @@ Open **http://localhost:3000** in **Chrome or Edge**.
 | Pendant | http://localhost:3000/pendant.html | A phone browser plays the pendant: voice setup, then silent listening |
 | Dashboard | http://localhost:3000/dashboard.html | Family / police view: live map, transcript, audio, SMS, 112/181, Mark safe, complaint draft |
 
-No `.env` is needed. Without keys, SMS go to a **mock outbox** shown on the dashboard, and the complaint draft uses a built-in template. Both say "key not set" on the dashboard.
+No `.env` is needed. Without Twilio keys, SMS go to a **mock outbox** shown on the dashboard, labelled "Twilio key not set".
 
 Without Docker: `npm install && npm start` (Node 20+), then open http://localhost:3000.
 
@@ -67,7 +67,6 @@ Copy `.env.example` to `.env` and fill in what you want. The app works without a
 | Variable | Effect |
 | --- | --- |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Send real SMS through Twilio instead of the mock outbox |
-| `ANTHROPIC_API_KEY` (+ optional `ANTHROPIC_MODEL`) | Write the complaint draft with Claude; falls back to the template on any error |
 | `PUBLIC_URL` | Base URL used for the "Live:" link inside SMS (set this when hosted) |
 
 ## Project layout
@@ -75,7 +74,7 @@ Copy `.env.example` to `.env` and fill in what you want. The app works without a
 ```
 server/index.js        Express app: profiles, alert lifecycle, SSE live stream, audio, PIN resolve, report
 server/sms.js          Twilio SMS if keys are set, else mock outbox
-server/report.js       Complaint draft: template, or Claude if ANTHROPIC_API_KEY is set
+server/report.js       Complaint draft built from her account and the alert record
 public/index.html      Website
 public/pendant.html    Pendant simulator
 public/dashboard.html  Family / police dashboard
