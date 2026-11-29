@@ -185,10 +185,10 @@ app.post('/api/alerts', (req, res) => {
   alerts.set(id, alert);
 
   const loc = alert.locations[0];
-  const mapLink = loc ? `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}` : 'abhi uplabdh nahi';
+  const mapLink = loc ? `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}` : 'not available yet';
   const live = `${publicBase(req)}/alert/${id}`;
   for (const c of profile.contacts) {
-    const body = `KAVACH ALERT: ${profile.name} ne madad maangi hai. Location: ${mapLink}. Samay: ${istTime(alert.createdAt)}. Live: ${live}`;
+    const body = `KAVACH ALERT: ${profile.name} has asked for help. Location: ${mapLink}. Time: ${istTime(alert.createdAt)} IST. Live: ${live}`;
     const entry = sms.sendSms({ to: c.phone, toName: c.name, body, alertId: id }, (e) => { broadcast('sms', e); pushAlert(alert); });
     outbox.push(entry);
     alert.sms.push(entry);

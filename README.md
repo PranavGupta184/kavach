@@ -1,6 +1,6 @@
 # Kavach (कवच)
 
-**A voice-triggered safety pendant for women in India.** She says one ordinary sentence in her own language, for example *"Maa ko bol dena dal bana le"* ("tell Mum to make dal"), and the people she chose get an SMS with her live location. The pendant makes no sound and shows nothing. A second sentence flags 112 Police and the 181 Women Helpline. Only a trusted contact with her PIN can end the alert.
+**A voice-triggered safety pendant for women in India.** She says one ordinary sentence she chose, for example *"Did the tailor finish my green kurta?"*, and the people she picked get an SMS with her live location. It works in English, Hindi, Bengali, Tamil and Marathi. The pendant makes no sound and shows nothing. A second sentence flags 112 Police and the 181 Women Helpline. Only a trusted contact with her PIN can end the alert.
 
 Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday access for all**.
 
@@ -28,13 +28,13 @@ Without Docker: `npm install && npm start` (Node 20+), then open http://localhos
 
 1. Open the **pendant** in a narrow window (or on a phone) and the **dashboard** next to it.
 2. On the pendant, press **Load demo profile** and allow the microphone.
-   Demo profile: Priya, Hindi, contacts Mummy 98300 12345 and Didi 98765 43210, PIN 1234.
-3. Say **"Dal bana le maa ko bol dena"** (shuffled words). Nothing happens.
-4. Say **"Maa ko bol dena dal bana le"**. The pendant stays blank; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
+   Demo profile: Priya, English, contacts Mummy 98300 12345 and Didi 98765 43210, PIN 1234.
+3. Say **"My green kurta, did the tailor finish?"** (shuffled words). Nothing happens.
+4. Say **"Did the tailor finish my green kurta?"** The pendant stays dark; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
 5. Tick **Phone disconnected** on the pendant. The alert continues "via pendant SIM (simulated)".
-6. Say **"Nani ki tulsi mein paani daal dena"** ("water Nani's tulsi plant"). The 112 and 181 panels light up, marked SIMULATED.
+6. Say **"Feed the neighbour's cat before nine."** The 112 and 181 panels light up, marked SIMULATED.
 7. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
-8. The pendant asks what happened. Speak a sentence or two and end with **"bas"** (or tap Finish). A complaint draft appears on the dashboard, downloadable as .txt.
+8. The pendant asks what happened. Speak a sentence or two and end with **"done"** (or tap Finish). A complaint draft appears on the dashboard, downloadable as .txt.
 
 **No microphone?** Open **Debug** on the pendant page. **Simulate speech** feeds typed text in exactly as if it were heard, and the chips fill in the demo sentences. Debug also shows the live match scores.
 
@@ -44,10 +44,10 @@ Without Docker: `npm install && npm start` (Node 20+), then open http://localhos
 
 Kavach never tries to understand everything she says. It only listens for the sentence she chose, so her accent and dialect are part of the match.
 
-- Recogniser output in Devanagari, Bengali or Latin script is transliterated and folded (aa/a, ee/i, z/j, aspirates, double letters), so *माँ को बोल देना* and *maa ko bol dena* compare equal.
-- Her sentence is aligned word by word against what was heard, **in her order**. One lost or misheard word still matches; the same words shuffled score 0.57 and do nothing.
+- Recogniser output in Devanagari, Bengali or Latin script is transliterated and folded (aa/a, ee/i, z/j, aspirates, double letters), so *माँ को बोल देना* and *maa ko bol dena* compare equal. Possessives fold too (*neighbour's* = *neighbours*).
+- Her sentence is aligned word by word against what was heard, **in her order**. One lost or misheard word still matches; the same words shuffled (*"My green kurta, did the tailor finish?"*) score 0.57 and do nothing.
 - **Alert** at score ≥ 0.75, or two partial matches ≥ 0.6 within 6 s. A near miss (0.5 to 0.75) opens 30 s of heightened listening where ≥ 0.6 fires. She is never asked to repeat.
-- Setup rejects alarm words (bachao, help, police, madad, kaapaathu…), very common phrases, sentences outside 3 to 8 words, repetitions that disagree (< 0.85), and an escalation sentence too close to the alert sentence (≥ 0.5).
+- Setup rejects alarm words (help, police, bachao, madad, kaapaathu…), very common phrases, sentences outside 3 to 8 words, repetitions that disagree (< 0.85), and an escalation sentence too close to the alert sentence (≥ 0.5).
 - **Armed = silent.** After arming, nothing is spoken and the pendant screen never changes, even during an alert.
 - **No voice cancel.** Only a contact with her PIN can mark her safe. Five wrong PINs lock it for a minute.
 - **She chooses who is alerted.** There is no "alert all family" default.
@@ -88,7 +88,7 @@ npm install
 npm test
 ```
 
-19 tests: phrase matching (scripts, spelling variants, dropped words, shuffled words, the 6 s and 30 s rules), setup rules, spoken numbers in several languages, and the whole alert lifecycle over HTTP with no keys.
+21 tests: phrase matching (scripts, spelling variants, dropped words, shuffled words, the 6 s and 30 s rules), setup rules, spoken numbers in several languages, and the whole alert lifecycle over HTTP with no keys.
 
 ## Known limits
 

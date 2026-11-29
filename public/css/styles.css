@@ -223,6 +223,7 @@ q { quotes: '“' '”' '‘' '’'; }
   font-family: var(--serif); font-size: clamp(1.4rem, 3.2vw, 2.4rem); line-height: 1.3;
 }
 .lang-lines li:first-child span:last-child { color: var(--rani-bright); }
+.hero .sentence-gloss { font-size: clamp(1.2rem, 2vw, 1.7rem); color: var(--rani-bright); }
 .lang-lines small { display: block; font-family: var(--sans); font-size: 0.95rem; color: var(--on-dark-muted); line-height: 1.4; }
 .lang-name { font-family: var(--sans); font-size: 0.95rem; color: var(--on-dark-muted); }
 

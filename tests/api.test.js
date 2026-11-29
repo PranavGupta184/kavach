@@ -49,13 +49,13 @@ test('full alert lifecycle', async () => {
   assert.equal(p.status, 200);
 
   const a = await call('POST', '/api/alerts', {
-    profileId: 'test-priya', trigger: 'Maa ko bol dena dal bana le', score: 1,
+    profileId: 'test-priya', trigger: 'Did the tailor finish my green kurta', score: 1,
     location: { lat: 22.5726, lng: 88.3639, accuracy: 20, source: 'phone GPS' }, channel: 'phone',
   });
   assert.equal(a.status, 201);
   const id = a.data.id;
   assert.equal(a.data.sms.length, 2);
-  assert.match(a.data.sms[0].body, /^KAVACH ALERT: Priya ne madad maangi hai\. Location: https:\/\/maps\.google\.com\/\?q=22\.57260,88\.36390\. Samay: \d\d:\d\d\. Live: http:\/\/127\.0\.0\.1:\d+\/alert\//);
+  assert.match(a.data.sms[0].body, /^KAVACH ALERT: Priya has asked for help\. Location: https:\/\/maps\.google\.com\/\?q=22\.57260,88\.36390\. Time: \d\d:\d\d IST\. Live: http:\/\/127\.0\.0\.1:\d+\/alert\//);
   assert.equal(a.data.sms[0].status, 'mock');
 
   // A second trigger while active returns the same alert, no duplicate SMS
@@ -63,7 +63,7 @@ test('full alert lifecycle', async () => {
   assert.equal(again.data.id, id);
   assert.equal((await call('GET', '/api/outbox')).data.length, 2);
 
-  assert.equal((await call('POST', `/api/alerts/${id}/transcript`, { text: 'kaun ho tum' })).status, 200);
+  assert.equal((await call('POST', `/api/alerts/${id}/transcript`, { text: 'who are you' })).status, 200);
   assert.equal((await call('POST', `/api/alerts/${id}/location`, { lat: 22.5729, lng: 88.364, source: 'phone GPS' })).status, 200);
   assert.equal((await call('POST', `/api/alerts/${id}/channel`, { channel: 'pendant' })).status, 200);
 
@@ -74,7 +74,7 @@ test('full alert lifecycle', async () => {
   assert.equal(got.headers.get('content-type'), 'audio/webm');
   assert.equal((await got.arrayBuffer()).byteLength, clip.length);
 
-  const esc = await call('POST', `/api/alerts/${id}/escalate`, { trigger: 'Nani ki tulsi mein paani daal dena' });
+  const esc = await call('POST', `/api/alerts/${id}/escalate`, { trigger: "Feed the neighbour's cat before nine" });
   assert.equal(esc.data.escalated, true);
 
   // Report is locked until she is marked safe
@@ -92,10 +92,10 @@ test('full alert lifecycle', async () => {
   // After resolve, evidence uploads stop
   assert.equal((await call('POST', `/api/alerts/${id}/location`, { lat: 1, lng: 1 })).status, 409);
 
-  const rep = await call('POST', `/api/alerts/${id}/report`, { text: 'Ek aadmi bus stop se mera peecha kar raha tha' });
+  const rep = await call('POST', `/api/alerts/${id}/report`, { text: 'A man followed me from the bus stop' });
   assert.equal(rep.status, 200);
   assert.equal(rep.data.source, 'template');
-  assert.match(rep.data.text, /Ek aadmi bus stop se mera peecha kar raha tha/);
+  assert.match(rep.data.text, /A man followed me from the bus stop/);
   assert.match(rep.data.text, /dial 112/);
 
   const txt = await fetch(`${base}/api/alerts/${id}/report.txt`);

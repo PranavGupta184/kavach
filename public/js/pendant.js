@@ -13,12 +13,12 @@
   const STORE = 'kavach.profile.v1';
   const DEMO = {
     id: 'demo-priya',
-    lang: 'hi',
+    lang: 'en',
     name: 'Priya',
     contacts: [{ name: 'Mummy', phone: '9830012345' }, { name: 'Didi', phone: '9876543210' }],
     phrases: {
-      alert: ['Maa ko bol dena dal bana le', 'माँ को बोल देना दाल बना ले', 'maa ko bol dena daal bana le'],
-      escalate: ['Nani ki tulsi mein paani daal dena', 'नानी की तुलसी में पानी डाल देना', 'nani ki tulsi mein pani dal dena'],
+      alert: ['Did the tailor finish my green kurta', 'did the tailor finish my green kurta', 'did the tailor finish my green kurtha'],
+      escalate: ["Feed the neighbour's cat before nine", 'feed the neighbors cat before 9', 'feed the neighbours cat before nine'],
     },
     pin: '1234',
   };
@@ -524,7 +524,8 @@
       : 'Alert at 0.75, or two hits at 0.6 within 6 s. A near miss (0.5) lowers the bar to 0.6 for 30 s.';
     $('lastHeard').textContent = `Heard${isFinal ? '' : ' (still listening)'}: “${text}”`;
 
-    if (isFinal && state.alert && state.alert.id && text.trim() && M.phraseSimilarity(text, state.triggerText) < 0.9) {
+    // Speech that fired a sentence is already recorded with that event, so don't add it twice.
+    if (isFinal && !r.fired.length && state.alert && state.alert.id && text.trim() && M.phraseSimilarity(text, state.triggerText) < 0.9) {
       api(`/api/alerts/${state.alert.id}/transcript`, { text }).catch(() => {});
     }
     if (!r.fired.length) return;
@@ -817,11 +818,11 @@
       $('simText').value = '';
     };
     const chips = [
-      ['Alert sentence', 'Maa ko bol dena dal bana le'],
-      ['Shuffled', 'dal bana le maa ko bol dena'],
-      ['Second sentence', 'Nani ki tulsi mein paani daal dena'],
-      ['Haan', 'haan'],
-      ['Bas', 'bas'],
+      ['Alert sentence', 'Did the tailor finish my green kurta'],
+      ['Shuffled', 'My green kurta did the tailor finish'],
+      ['Second sentence', "Feed the neighbour's cat before nine"],
+      ['Yes', 'yes'],
+      ['Done', 'done'],
     ];
     for (const [label, text] of chips) {
       const b = document.createElement('button');

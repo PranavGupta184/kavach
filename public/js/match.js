@@ -140,7 +140,7 @@
 
   /** Text from the recogniser -> list of folded word tokens. */
   function tokens(text) {
-    const latin = transliterate(text).normalize('NFC').toLowerCase();
+    const latin = transliterate(text).normalize('NFC').toLowerCase().replace(/['’]/g, '');
     return latin
       .replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
       .split(/\s+/)
