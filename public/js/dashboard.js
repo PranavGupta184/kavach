@@ -73,14 +73,14 @@
       const li = el('li');
       const b = el('button', `alert-item${a.id === state.selected ? ' selected' : ''}`);
       b.type = 'button';
-      b.append(el('span', 'ai-name', a.name), el('span', `pill ${st.cls}`, st.label), el('span', 'ai-time muted small', `${shortTime(a.createdAt)} · ${a.contacts.map((c) => c.name).join(', ')}`));
+      b.append(el('span', 'ai-name', a.name), el('span', `pill ${st.cls}`, st.label), el('span', 'ai-time muted small', `${shortTime(a.createdAt)}, alerted ${a.contacts.map((c) => c.name).join(', ')}`));
       b.onclick = () => select(a.id);
       if (a.id === state.selected) b.setAttribute('aria-current', 'true');
       li.append(b);
       list.append(li);
     }
     const active = all.filter((a) => a.status !== 'resolved').length;
-    document.title = active ? `(${active}) Alert · ${baseTitle}` : baseTitle;
+    document.title = active ? `(${active}) Active alert: ${baseTitle}` : baseTitle;
   }
 
   function select(id) {
@@ -100,7 +100,7 @@
     document.body.classList.toggle('is-alert', a.status !== 'resolved');
 
     $('aName').textContent = a.status === 'resolved' ? `${a.name} is marked safe` : `${a.name} needs help`;
-    $('aMeta').textContent = `Alert started ${shortTime(a.createdAt)} · ${a.status === 'resolved' ? 'lasted' : 'running for'} ${elapsed(a)} · alerted ${a.contacts.map((c) => c.name).join(', ')}`;
+    $('aMeta').textContent = `Started ${shortTime(a.createdAt)}, ${a.status === 'resolved' ? 'lasted' : 'running for'} ${elapsed(a)}. Alerted ${a.contacts.map((c) => c.name).join(', ')}.`;
     $('aStatus').textContent = st.label;
     $('aStatus').className = `pill pill-lg ${st.cls}`;
 
@@ -124,7 +124,7 @@
     const gmaps = `https://maps.google.com/?q=${last.lat},${last.lng}`;
     caption.innerHTML = '';
     caption.append(
-      `${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} · ${last.source}${last.accuracy ? ` · ±${last.accuracy} m` : ''} · updated ${time(last.at)} · ${a.locations.length} point${a.locations.length === 1 ? '' : 's'} · `
+      `${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} from ${last.source}${last.accuracy ? ` (±${last.accuracy} m)` : ''}. Updated ${time(last.at)}, ${a.locations.length} point${a.locations.length === 1 ? '' : 's'} so far. `
     );
     const link = el('a', null, 'Open in Google Maps');
     link.href = gmaps; link.target = '_blank'; link.rel = 'noopener';
@@ -195,7 +195,7 @@
     const have = ol.children.length;
     for (const c of a.audio.slice(have)) {
       const li = el('li', 'clip');
-      li.append(el('span', 'small', `${time(c.at)} · ${Math.round(c.size / 1024)} KB${c.via === 'pendant' ? ' · via pendant SIM (simulated)' : ''}`));
+      li.append(el('span', 'small', `${time(c.at)}, ${Math.max(1, Math.round(c.size / 1024))} KB${c.via === 'pendant' ? ', via pendant SIM (simulated)' : ''}`));
       const au = document.createElement('audio');
       au.controls = true;
       au.preload = 'none';
@@ -235,7 +235,7 @@
     for (const m of items) {
       const li = el('li', 'sms');
       const head = el('div', 'sms-head');
-      head.append(el('strong', null, `${m.toName} · ${m.to.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}`),
+      head.append(el('strong', null, `${m.toName}, ${m.to.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}`),
         el('span', `sms-status sms-${m.status}`, m.status === 'mock' ? 'mock' : m.status));
       li.append(head, el('p', 'sms-body', m.body));
       if (m.error) li.append(el('p', 'form-error small', m.error));
@@ -358,7 +358,7 @@
   setInterval(() => {
     const a = state.alerts.get(state.selected);
     if (a && a.status !== 'resolved') {
-      $('aMeta').textContent = `Alert started ${shortTime(a.createdAt)} · running for ${elapsed(a)} · alerted ${a.contacts.map((c) => c.name).join(', ')}`;
+      $('aMeta').textContent = `Started ${shortTime(a.createdAt)}, running for ${elapsed(a)}. Alerted ${a.contacts.map((c) => c.name).join(', ')}.`;
     }
   }, 1000);
 

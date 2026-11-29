@@ -67,7 +67,7 @@
   }
 
   function profileSummary(p) {
-    return `${p.name} · ${I.LANGS[p.lang].english} · alerts ${p.contacts.map((c) => c.name).join(', ')}`;
+    return `${p.name}, ${I.LANGS[p.lang].english}. Alerts ${p.contacts.map((c) => c.name).join(' and ')}.`;
   }
 
   function digitsSpoken(d) {

@@ -117,18 +117,40 @@
       </div>
     </section>
 
-    <section class="band silent" aria-labelledby="silent-h">
-      <div class="wrap two">
-        <h2 id="silent-h">Built so he never knows</h2>
+    <section class="band seen" aria-labelledby="seen-h">
+      <div class="wrap">
+        <h2 id="seen-h">Built so he never knows</h2>
+        <p class="section-lede">The same second, seen from two places.</p>
+        <div class="seen-split">
+          <figure class="seen-his">
+            <div class="seen-face" aria-hidden="true">
+              <svg viewBox="0 0 120 150"><path d="M60 4 v20" /><circle cx="60" cy="30" r="6" /><circle cx="60" cy="90" r="52" /></svg>
+            </div>
+            <figcaption><strong>What he sees.</strong> A locket. No sound, no light, no screen. It looks the same before, during and after the alert.</figcaption>
+          </figure>
+          <figure class="seen-theirs">
+            <div class="mini-dash" aria-hidden="true">
+              <p class="mini-title">Priya needs help</p>
+              <svg class="mini-map" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
+                <rect width="320" height="120" />
+                <path class="road" d="M-10 84 L330 52 M96 -10 L132 130 M210 -10 L188 130 M-10 24 L330 30" />
+                <path class="lane" d="M40 -10 L60 130 M260 -10 L270 130 M-10 104 L330 98" />
+                <circle class="here" cx="158" cy="68" r="7" />
+              </svg>
+              <ol class="mini-log">
+                <li><time>21:42:03</time><q lang="hi">Maa ko bol dena dal bana le</q></li>
+                <li><time>21:42:05</time>SMS sent to Mummy and Didi</li>
+                <li><time>21:42:14</time>First audio clip received</li>
+              </ol>
+            </div>
+            <figcaption><strong>What Mummy and Didi see.</strong> Her location on a map, what is being said, and audio, updating every few seconds.</figcaption>
+          </figure>
+        </div>
         <dl class="rules">
-          <dt>No sound, no light</dt>
-          <dd>Once armed, the pendant has nothing to give it away: no speaker, no screen, no visible LED.</dd>
-          <dt>Works without her phone</dt>
-          <dd>Its own SIM and GPS keep sending her location if the phone is snatched. Simulated in this prototype.</dd>
-          <dt>Can’t be cancelled by voice</dt>
-          <dd>Threats can’t make her switch it off. Only a trusted contact with the PIN can.</dd>
-          <dt>Listening is not recording</dt>
-          <dd>The pendant matches sound on the device and keeps nothing until an alert. Her sentences never leave it.</dd>
+          <div><dt>Works without her phone</dt><dd>Its own SIM and GPS keep sending her location if the phone is snatched. Simulated in this prototype.</dd></div>
+          <div><dt>Can’t be cancelled by voice</dt><dd>Threats can’t make her switch it off. Only a trusted contact with the PIN can.</dd></div>
+          <div><dt>She chooses who hears</dt><dd>No “alert all family” default. Most attackers are people she knows.</dd></div>
+          <div><dt>Listening is not recording</dt><dd>The pendant matches sound on the device and keeps nothing until an alert. Her sentences never leave it.</dd></div>
         </dl>
       </div>
     </section>
