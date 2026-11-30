@@ -17,7 +17,7 @@
     name: 'Priya',
     contacts: [{ name: 'Mummy', phone: '9830012345' }, { name: 'Didi', phone: '9876543210' }],
     phrases: {
-      alert: ['मेरे जूते टूट गए हैं', 'मेरे जूते टूट गये हैं', 'mere joote toot gaye hain'],
+      alert: ['मम्मी मेरा लाल पर्स कहाँ है', 'मम्मी मेरा लाल पर्स कहां है', 'mummy mera laal purse kahan hai'],
       escalate: ['नौ बजे से पहले बिल्ली को खाना देना', '9 बजे से पहले बिल्ली को खाना देना', 'nau baje se pehle billi ko khana dena'],
     },
     pin: '1234',
@@ -876,8 +876,8 @@
       $('simText').value = '';
     };
     const chips = [
-      ['Alert sentence', 'मेरे जूते टूट गए हैं'],
-      ['Shuffled', 'टूट गए मेरे जूते'],
+      ['Alert sentence', 'मम्मी, मेरा लाल पर्स कहाँ है'],
+      ['Shuffled', 'लाल पर्स मेरा कहाँ है मम्मी'],
       ['Second sentence', 'नौ बजे से पहले बिल्ली को खाना देना'],
       ['Yes', 'yes'],
       ['Done', 'done'],
