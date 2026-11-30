@@ -33,11 +33,11 @@
 
       <div class="hero-stage">
         <div class="hero-words">
-          <h1 class="sentence" lang="hi" aria-label="मम्मी, मेरा लाल पर्स कहाँ है?">
-            <span class="line"><span class="w">मम्मी,</span> <span class="w">मेरा</span> <span class="w">लाल</span> <span class="w">पर्स</span></span>
-            <span class="line"><span class="w">कहाँ</span> <span class="w">है?</span></span>
+          <h1 class="sentence" lang="hi" aria-label="मेरे जूते टूट गए हैं।">
+            <span class="line"><span class="w">मेरे</span> <span class="w">जूते</span></span>
+            <span class="line"><span class="w">टूट</span> <span class="w">गए</span> <span class="w">हैं</span></span>
           </h1>
-          <p class="sentence-gloss">To Kavach, it means “I need help”.<span>“Mummy, where is my red purse?”</span></p>
+          <p class="sentence-gloss">To Kavach, it means “I need help”.<span>“My shoes are broken.”</span></p>
         </div>
         <svg class="hero-locket" viewBox="0 0 300 380" aria-hidden="true">
           <circle class="ring r3" cx="150" cy="230" r="146" />
@@ -98,15 +98,15 @@
 
         <ol class="flow">
           <li>
-            <div class="says"><span class="who">At setup</span><q>English.</q> <q>Priya.</q></div>
-            <div class="does">Kavach asks each question out loud in her language. She types the one to five people to alert, a name and number each, and taps Done. A family member can help with this step.</div>
+            <div class="says"><span class="who">At setup</span><q>English.</q> <q>Priya.</q> <q>Mummy, 983 001 2345.</q></div>
+            <div class="does">Setup is a spoken conversation in her language. She names one to five people to alert and says each number, and Kavach reads it back to her to confirm.</div>
           </li>
           <li>
-            <div class="says"><span class="who">She says, once at setup</span><q lang="hi">मम्मी, मेरा लाल पर्स कहाँ है?</q></div>
+            <div class="says"><span class="who">She says, once at setup</span><q lang="hi">मेरे जूते टूट गए हैं।</q></div>
             <div class="does">Her secret sentence: ordinary, three to eight words. Kavach rejects words like <em>help</em> or <em>police</em> that an attacker would understand, and phrases too common to be safe.</div>
           </li>
           <li>
-            <div class="says"><span class="who">Later, in danger</span><q lang="hi">मम्मी, मेरा लाल पर्स कहाँ है?</q></div>
+            <div class="says"><span class="who">Later, in danger</span><q lang="hi">मेरे जूते टूट गए हैं।</q></div>
             <div class="does">The pendant makes no sound and shows nothing. Within seconds her people get an SMS with her location, then a live map, what was said, and 10-second audio clips.</div>
           </li>
           <li>
@@ -130,13 +130,13 @@
         <h2 id="langs-h">The same sentence, in her own language</h2>
         <p class="section-lede">Kavach doesn’t try to understand everything she says. It only listens for the one sentence she chose, as the recogniser heard it in her own voice at setup.</p>
         <ul class="lang-lines">
-          <li><span class="lang-name">Hindi</span><span lang="hi">मम्मी, मेरा लाल पर्स कहाँ है?</span></li>
-          <li><span class="lang-name">English</span><span>Mummy, where is my red purse?</span></li>
-          <li><span class="lang-name">Bengali</span><span lang="bn">মা, আমার লাল পার্সটা কোথায়?</span></li>
-          <li><span class="lang-name">Tamil</span><span lang="ta">அம்மா, என் சிவப்பு பர்ஸ் எங்கே?</span></li>
-          <li><span class="lang-name">Marathi</span><span lang="mr">आई, माझी लाल पर्स कुठे आहे?</span></li>
+          <li><span class="lang-name">Hindi</span><span lang="hi">मेरे जूते टूट गए हैं।</span></li>
+          <li><span class="lang-name">English</span><span>My shoes are broken.</span></li>
+          <li><span class="lang-name">Bengali</span><span lang="bn">আমার জুতোটা ছিঁড়ে গেছে।</span></li>
+          <li><span class="lang-name">Tamil</span><span lang="ta">என் ஷூ பிஞ்சுபோச்சு.</span></li>
+          <li><span class="lang-name">Marathi</span><span lang="mr">माझे बूट तुटले आहेत.</span></li>
         </ul>
-        <p class="note">Word order matters. Shuffled, “<span lang="hi">लाल पर्स मेरा कहाँ है, मम्मी?</span>” scores 0.50, below the 0.75 alert line, so no alert is sent. One word lost to street noise still gets through.</p>
+        <p class="note">Word order matters. Shuffled, “<span lang="hi">टूट गए मेरे जूते!</span>” scores 0.40, below the 0.75 alert line, so no alert is sent. One word lost to street noise still gets through.</p>
       </div>
     </section>
 
@@ -161,7 +161,7 @@
                 <circle class="here" cx="158" cy="68" r="7" />
               </svg>
               <ol class="mini-log">
-                <li><time>21:42:03</time><q lang="hi">मम्मी, मेरा लाल पर्स कहाँ है?</q></li>
+                <li><time>21:42:03</time><q lang="hi">मेरे जूते टूट गए हैं।</q></li>
                 <li><time>21:42:05</time>SMS sent to Mummy and Didi</li>
                 <li><time>21:42:14</time>First audio clip received</li>
               </ol>
@@ -245,8 +245,8 @@
         <ol class="steps-try">
           <li><a href="/dashboard.html" target="kavach-dashboard">Open the dashboard</a> and press <strong>Reset demo</strong> first: the hosted demo is shared.</li>
           <li><a href="/pendant.html" target="kavach-pendant">Open the pendant</a> in a second window. Under <strong>Simulator controls</strong>, press <strong>Load demo profile</strong>. Allow the microphone and location. If you block location, the demo uses a fixed spot in Kolkata, labelled as a demo location. (Or press <strong>Start voice setup</strong> to set it up by voice. Then use your own two sentences and PIN in the steps below.)</li>
-          <li>Say <q lang="hi">लाल पर्स मेरा कहाँ है, मम्मी?</q> The words are shuffled: it scores 0.50, below the 0.75 alert line, so no alert is sent.</li>
-          <li>Say <q lang="hi">मम्मी, मेरा लाल पर्स कहाँ है?</q> The pendant stays dark; the dashboard lights up with the map, the SMS sent and what was said.</li>
+          <li>Say <q lang="hi">टूट गए मेरे जूते!</q> The words are shuffled: it scores 0.40, below the 0.75 alert line, so no alert is sent.</li>
+          <li>Say <q lang="hi">मेरे जूते टूट गए हैं।</q> The pendant stays dark; the dashboard lights up with the map, the SMS sent and what was said.</li>
           <li>On the pendant page, under <strong>Simulator controls</strong>, tick <strong>Phone disconnected</strong>. The dashboard shows the alert continuing via the pendant SIM (simulated).</li>
           <li>Say <q lang="hi">नौ बजे से पहले बिल्ली को खाना देना।</q> The 112 Police and 181 Women Helpline panels light up, marked simulated.</li>
           <li>On the dashboard, enter PIN <strong>1234</strong> and press <strong>Mark safe</strong>. The pendant asks what happened: speak a sentence or two and end with <q>done</q> (or press <strong>Finish</strong>). A complaint draft appears on the dashboard.</li>

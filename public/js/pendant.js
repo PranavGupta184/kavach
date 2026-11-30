@@ -17,7 +17,7 @@
     name: 'Priya',
     contacts: [{ name: 'Mummy', phone: '9830012345' }, { name: 'Didi', phone: '9876543210' }],
     phrases: {
-      alert: ['मम्मी मेरा लाल पर्स कहाँ है', 'मम्मी मेरा लाल पर्स कहां है', 'mummy mera laal purse kahan hai'],
+      alert: ['मेरे जूते टूट गए हैं', 'मेरे जूते टूट गये हैं', 'mere joote toot gaye hain'],
       escalate: ['नौ बजे से पहले बिल्ली को खाना देना', '9 बजे से पहले बिल्ली को खाना देना', 'nau baje se pehle billi ko khana dena'],
     },
     pin: '1234',
@@ -72,6 +72,10 @@
     const names = p.contacts.map((c) => c.name);
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
     return `${p.name}, ${I.LANGS[p.lang].english}. Alerts ${list}.`;
+  }
+
+  function digitsSpoken(d) {
+    return `${d.slice(0, 3).split('').join(' ')}, ${d.slice(3, 6).split('').join(' ')}, ${d.slice(6).split('').join(' ')}`;
   }
 
   async function api(path, body, opts) {
@@ -268,6 +272,11 @@
     }
   }
 
+  const parseYesNo = (text) => {
+    const v = I.yesNo(lang(), text);
+    return v ? { ok: true, value: v } : { ok: false, say: 'didntHear' };
+  };
+
   function cleanName(text) {
     let s = String(text).trim()
       .replace(/^(my name is|i am|i'm|this is|mera naam|मेरा नाम|माझं नाव|माझे नाव|আমার নাম|என் பெயர்)\s*/i, '')
@@ -322,10 +331,35 @@
       });
       renderSummary(draft);
 
-      // 3. Contacts: she types 1 to 5 names and numbers in one form, then taps Done
+      // 3. Contacts: 1 to 5, each said aloud, read back 3-3-4 and confirmed
       setStep(2);
-      draft.contacts = await contactsForm(flow);
-      renderSummary(draft);
+      for (;;) {
+        const cname = await ask(flow, {
+          prompt: t(draft.contacts.length ? 'askNextContactName' : 'askContactName'),
+          fallback: 'text',
+          parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
+        });
+        let phone = null;
+        while (!phone) {
+          const p = await ask(flow, {
+            prompt: t('askContactNumber', { name: cname }),
+            fallback: 'number',
+            parse: (text) => { const v = M.parsePhone(text); return v ? { ok: true, value: v } : { ok: false, say: 'numberBad' }; },
+          });
+          $('heard').textContent = `${cname}: ${M.formatPhone(p)}`;
+          const ok = await ask(flow, {
+            prompt: t('readBack', { name: cname, num: digitsSpoken(p) }),
+            fallback: 'yesno',
+            parse: parseYesNo,
+          });
+          if (ok === 'yes') phone = p;
+        }
+        draft.contacts.push({ name: cname, phone });
+        renderSummary(draft);
+        if (draft.contacts.length >= 5) { await say(t('maxContacts'), flow); break; }
+        const more = await ask(flow, { prompt: t('askMore'), fallback: 'yesno', parse: parseYesNo });
+        if (more === 'no') break;
+      }
 
       // 4 + 5. The two secret sentences, said once each
       setStep(3);
@@ -842,8 +876,8 @@
       $('simText').value = '';
     };
     const chips = [
-      ['Alert sentence', 'मम्मी, मेरा लाल पर्स कहाँ है'],
-      ['Shuffled', 'लाल पर्स मेरा कहाँ है मम्मी'],
+      ['Alert sentence', 'मेरे जूते टूट गए हैं'],
+      ['Shuffled', 'टूट गए मेरे जूते'],
       ['Second sentence', 'नौ बजे से पहले बिल्ली को खाना देना'],
       ['Yes', 'yes'],
       ['Done', 'done'],
