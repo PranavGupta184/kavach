@@ -13,12 +13,12 @@
   const STORE = 'kavach.profile.v1';
   const DEMO = {
     id: 'demo-priya',
-    lang: 'en',
+    lang: 'hi',
     name: 'Priya',
     contacts: [{ name: 'Mummy', phone: '9830012345' }, { name: 'Didi', phone: '9876543210' }],
     phrases: {
-      alert: ['Did the tailor finish my green kurta', 'did the tailor finish my green kurta', 'did the tailor finish my green kurtha'],
-      escalate: ["Feed the neighbour's cat before nine", 'feed the neighbors cat before 9', 'feed the neighbours cat before nine'],
+      alert: ['मम्मी मेरा लाल पर्स कहाँ है', 'मम्मी मेरा लाल पर्स कहां है', 'mummy mera laal purse kahan hai'],
+      escalate: ['नौ बजे से पहले बिल्ली को खाना देना', '9 बजे से पहले बिल्ली को खाना देना', 'nau baje se pehle billi ko khana dena'],
     },
     pin: '1234',
   };
@@ -842,9 +842,9 @@
       $('simText').value = '';
     };
     const chips = [
-      ['Alert sentence', 'Did the tailor finish my green kurta'],
-      ['Shuffled', 'My green kurta did the tailor finish'],
-      ['Second sentence', "Feed the neighbour's cat before nine"],
+      ['Alert sentence', 'मम्मी, मेरा लाल पर्स कहाँ है'],
+      ['Shuffled', 'लाल पर्स मेरा कहाँ है मम्मी'],
+      ['Second sentence', 'नौ बजे से पहले बिल्ली को खाना देना'],
       ['Yes', 'yes'],
       ['Done', 'done'],
     ];
