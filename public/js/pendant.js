@@ -222,9 +222,12 @@
       if (queuedTap !== null) { const text = queuedTap; queuedTap = null; resolve({ source: 'ui', text }); return; }
       uiResolve = resolve;
       $('heard').textContent = before;
-      setListening(true);
+      setListening(true, V.usable ? 'Wait for the tone…' : undefined);
+      let alts = [];
       V.listenOnce(locale(), {
         timeout: 9000,
+        onReady: () => setListening(true, 'Listening: speak now'),
+        onAlternatives: (list) => { alts = list; },
         onInterim: (txt) => { $('heard').textContent = before + txt; },
         onError: () => {
           setStatus('Microphone blocked', 'Allow microphone access for this site (it only works on http://localhost or https). Until then, tap or type your answers.');
@@ -232,7 +235,7 @@
           if (!$('fallback').children.length) showFallback(currentFallback);
         },
       }).then((text) => {
-        if (uiResolve === resolve) { uiResolve = null; resolve({ source: 'voice', text }); }
+        if (uiResolve === resolve) { uiResolve = null; resolve({ source: 'voice', text, alts }); }
       });
     }).then((ans) => {
       setListening(false);
@@ -254,15 +257,18 @@
    * Ask one question by voice. parse(text) -> {ok, value} | {ok:false, say:key} | {ok:false, more:true}.
    * `more` means "she has only said part of it" (a phone number with a pause in
    * it): keep listening and parse everything heard so far together.
+   * Each of the recogniser's guesses is tried, best first: if it heard "नौ आठ"
+   * as "नो आठ" but also offered "नौ आठ", the second guess is used.
    * After two failed spoken attempts the tap/keypad fallback appears and stays.
+   * `onScreen` replaces the prompt on screen only (the PIN is spoken, never shown).
    */
-  async function ask(flow, { prompt, parse, fallback }) {
+  async function ask(flow, { prompt, parse, fallback, onScreen }) {
     let fails = 0;
     let line = prompt;
     for (;;) {
       const showFb = fails >= 2 || !V.usable;
       const text = fails === 2 && V.usable ? `${line} ${t('fallback')}` : line;
-      setPrompt(text);
+      setPrompt(onScreen && line === prompt ? onScreen : text);
       currentFallback = fallback;
       if (showFb) showFallback(fallback); else clearFallback();
       await say(text, flow);
@@ -271,9 +277,15 @@
       for (;;) {
         const ans = await answer(flow, heard);
         if (!ans.text) break; // silence: judge what she said so far
-        heard = heard && ans.source !== 'ui' ? `${heard} ${ans.text}` : ans.text;
-        r = parse(heard, ans.source);
-        if (r.ok) { clearFallback(); return r.value; }
+        const prefix = heard && ans.source !== 'ui' ? `${heard} ` : '';
+        let best = null;
+        for (const g of [ans.text, ...(ans.alts || [])]) {
+          const res = parse(prefix + g, ans.source);
+          if (res.ok) { clearFallback(); return res.value; }
+          if (!best || (res.more && !best.res.more)) best = { text: prefix + g, res };
+        }
+        heard = best.text;
+        r = best.res;
         if (!r.more || ans.source === 'ui') break;
         $('heard').textContent = heard;
       }
@@ -332,66 +344,98 @@
       clearFallback();
       renderSummary(draft);
 
-      // 2. Her name
-      setStep(1);
-      draft.name = await ask(flow, {
-        prompt: t('askName'),
-        fallback: 'text',
-        parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
-      });
-      renderSummary(draft);
+      // After each answer Kavach says it back and asks "is that right?"
+      const isRight = (key, vars, onScreen) => ask(flow, { prompt: t(key, vars), onScreen, fallback: 'yesno', parse: parseYesNo });
 
-      // 3. Contacts: 1 to 5, each said aloud, read back 3-3-4 and confirmed
-      setStep(2);
-      for (;;) {
-        const cname = await ask(flow, {
-          prompt: t(draft.contacts.length ? 'askNextContactName' : 'askContactName'),
-          fallback: 'text',
-          parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
-        });
-        let phone = null;
-        while (!phone) {
-          const p = await ask(flow, {
-            prompt: t('askContactNumber', { name: cname }),
-            fallback: 'number',
-            parse: (text) => {
-              const v = M.parsePhone(text);
-              if (v) return { ok: true, value: v };
-              return { ok: false, say: 'numberBad', more: M.phoneProgress(text) === 'more' };
-            },
+      const askHerName = async () => {
+        setStep(1);
+        for (;;) {
+          draft.name = await ask(flow, {
+            prompt: t('askName'),
+            fallback: 'text',
+            parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
           });
-          $('heard').textContent = `${cname}: ${M.formatPhone(p)}`;
-          const ok = await ask(flow, {
-            prompt: t('readBack', { name: cname, num: digitsSpoken(p) }),
-            fallback: 'yesno',
-            parse: parseYesNo,
-          });
-          if (ok === 'yes') phone = p;
+          renderSummary(draft);
+          if (await isRight('confirmName', { name: draft.name }) === 'yes') return;
+          await say(t('sayAgain'), flow);
         }
-        draft.contacts.push({ name: cname, phone });
+      };
+
+      // Contacts: 1 to 5, each said aloud, read back 3-3-4 and confirmed
+      const askContacts = async () => {
+        setStep(2);
+        draft.contacts = [];
         renderSummary(draft);
-        if (draft.contacts.length >= 5) { await say(t('maxContacts'), flow); break; }
-        const more = await ask(flow, { prompt: t('askMore'), fallback: 'yesno', parse: parseYesNo });
-        if (more === 'no') break;
-      }
+        for (;;) {
+          let cname = null;
+          let phone = null;
+          while (!phone) {
+            cname = await ask(flow, {
+              prompt: t(draft.contacts.length ? 'askNextContactName' : 'askContactName'),
+              fallback: 'text',
+              parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
+            });
+            const p = await ask(flow, {
+              prompt: t('askContactNumber', { name: cname }),
+              fallback: 'number',
+              parse: (text) => {
+                const v = M.parsePhone(text);
+                if (v) return { ok: true, value: v };
+                return { ok: false, say: 'numberBad', more: M.phoneProgress(text) === 'more' };
+              },
+            });
+            $('heard').textContent = `${cname}: ${M.formatPhone(p)}`;
+            const ok = await ask(flow, {
+              prompt: t('readBack', { name: cname, num: digitsSpoken(p) }),
+              fallback: 'yesno',
+              parse: parseYesNo,
+            });
+            if (ok === 'yes') phone = p;
+            else await say(t('sayAgain'), flow);
+          }
+          draft.contacts.push({ name: cname, phone });
+          renderSummary(draft);
+          if (draft.contacts.length >= 5) { await say(t('maxContacts'), flow); break; }
+          const more = await ask(flow, { prompt: t('askMore'), fallback: 'yesno', parse: parseYesNo });
+          if (more === 'no') break;
+        }
+      };
 
-      // 4 + 5. The two secret sentences, said once each
-      setStep(3);
-      draft.phrases.alert = await enrollPhrase(flow, 'alert', null);
-      renderSummary(draft);
-      setStep(4);
-      draft.phrases.escalate = await enrollPhrase(flow, 'escalate', draft.phrases.alert.map(M.tokens));
-      renderSummary(draft);
+      // The two secret sentences, said once each, and kept different from each other
+      const askAlert = async () => {
+        setStep(3);
+        const other = draft.phrases.escalate ? draft.phrases.escalate.map(M.tokens) : null;
+        draft.phrases.alert = await enrollPhrase(flow, 'alert', other);
+        renderSummary(draft);
+      };
+      const askEscalate = async () => {
+        setStep(4);
+        draft.phrases.escalate = await enrollPhrase(flow, 'escalate', draft.phrases.alert.map(M.tokens));
+        renderSummary(draft);
+      };
 
-      // 6. PIN
-      setStep(5);
-      draft.pin = await ask(flow, {
-        prompt: t('askPin'),
-        fallback: 'pin',
-        parse: (text) => { const v = M.parsePin(text); return v ? { ok: true, value: v } : { ok: false, say: 'pinBad' }; },
-      });
-      $('heard').textContent = '';
-      renderSummary(draft);
+      const askPin = async () => {
+        setStep(5);
+        for (;;) {
+          draft.pin = await ask(flow, {
+            prompt: t('askPin'),
+            fallback: 'pin',
+            parse: (text) => { const v = M.parsePin(text); return v ? { ok: true, value: v } : { ok: false, say: 'pinBad' }; },
+          });
+          $('heard').textContent = '';
+          renderSummary(draft);
+          // Spoken back so she can check it; the screen keeps it hidden.
+          if (await isRight('confirmPin', { pin: draft.pin.split('').join(' ') }, t('confirmPin', { pin: '••••' })) === 'yes') return;
+          await say(t('sayAgain'), flow);
+        }
+      };
+
+      await askHerName();
+      await askContacts();
+      await askAlert();
+      await askEscalate();
+      await askPin();
+
 
       // Save and register (contacts + PIN hash on the server; sentences stay here)
       state.profile = draft;
@@ -433,7 +477,11 @@
 
   const REASON_KEY = { length: 'tooShort', alarm: 'alarm', common: 'common', similar: 'escSimilar' };
 
-  /** One secret sentence, said once. Returns [text] (the matcher accepts any number of variants). */
+  /**
+   * One secret sentence, said once and confirmed. Returns the variants the matcher
+   * will accept: what she said, plus any of the recogniser's other guesses that
+   * are nearly the same sentence (so a later, slightly different hearing still matches).
+   */
   async function enrollPhrase(flow, kind, otherTokens) {
     let fails = 0;
     let line = t(kind === 'alert' ? 'askAlert' : 'askEsc');
@@ -449,7 +497,15 @@
       const v = M.validatePhrase(ans.text, otherTokens ? { other: otherTokens } : null);
       if (!v.ok) { fails++; line = t(REASON_KEY[v.reason]); log(`Sentence rejected: ${v.reason}`); continue; }
       clearFallback();
-      return [ans.text];
+      const shown = ans.text.replace(/[.।!?]+$/, '');
+      const right = await ask(flow, { prompt: t('confirmPhrase', { text: shown }), fallback: 'yesno', parse: parseYesNo });
+      if (right !== 'yes') { fails = 0; line = t('sayAgain'); continue; }
+      const variants = [ans.text];
+      for (const g of ans.alts || []) {
+        if (M.phraseSimilarity(ans.text, g) >= 0.8 && M.validatePhrase(g, otherTokens ? { other: otherTokens } : null).ok) variants.push(g);
+      }
+      if (variants.length > 1) log(`Sentence saved with ${variants.length - 1} other spelling(s) the recogniser offered`);
+      return variants;
     }
   }
 
@@ -585,9 +641,24 @@
     }
   }
 
-  function onHeard(text, isFinal, id) {
+  /** Of the recogniser's guesses for one result, the one closest to either of her sentences. */
+  function bestGuess(text, alts) {
+    if (!alts || !alts.length) return text;
+    const p = state.profile.phrases;
+    const score = (g) => {
+      const tk = M.tokens(g);
+      return Math.max(M.scorePhrase(p.alert.map(M.tokens), tk), M.scorePhrase(p.escalate.map(M.tokens), tk));
+    };
+    let best = text;
+    let top = score(text);
+    for (const g of alts) { const s = score(g); if (s > top) { top = s; best = g; } }
+    return best;
+  }
+
+  function onHeard(heardText, isFinal, id, alts) {
     if (state.mode === 'report') return;
     if (!state.detector) return;
+    const text = isFinal ? bestGuess(heardText, alts) : heardText;
     const r = state.detector.feed({ text, isFinal, resultId: id, t: Date.now() });
     $('mAlert').value = r.scores.alert; $('oAlert').textContent = r.scores.alert.toFixed(2);
     $('mEsc').value = r.scores.escalate; $('oEsc').textContent = r.scores.escalate.toFixed(2);

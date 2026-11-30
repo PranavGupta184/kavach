@@ -1,7 +1,9 @@
 /*
  * Thin wrapper over the browser's Web Speech API (Chrome / Edge).
  * - speak(text, locale): spoken prompt, resolves when done (or at once when silenced)
- * - listenOnce(locale): one utterance -> text ('' if nothing heard)
+ * - listenOnce(locale, opts): one utterance -> text ('' if nothing heard).
+ *   opts.onAlternatives(list) gets the recogniser's other guesses; opts.onReady() fires
+ *   when the microphone is really on, after a short tone, so her first word isn't lost.
  * - startContinuous(locale, onResult): always-on listening, restarts itself
  * - inject(text): feeds typed text in as if it were heard (Debug "Simulate speech")
  */
@@ -57,12 +59,43 @@
 
   function stopSpeaking() { if (hasTTS) speechSynthesis.cancel(); }
 
+  // A soft tone when the microphone opens: "speak now". Never while armed (silenced).
+  let audioCtx = null;
+  function cue() {
+    if (silenced) return;
+    try {
+      const AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+      o.connect(g).connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.16);
+    } catch (e) { /* no tone is fine */ }
+  }
+
+  /** Every guess for one result, best first, without duplicates. */
+  function guesses(result) {
+    const out = [];
+    for (let k = 0; k < result.length; k++) {
+      const g = String(result[k].transcript || '').trim();
+      if (g && !out.includes(g)) out.push(g);
+    }
+    return out;
+  }
+
   function makeRecognizer(locale, continuous) {
     const r = new SR();
     r.lang = locale;
     r.continuous = continuous;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    r.maxAlternatives = 5; // other guesses: setup tries each one, the detector keeps the best
     return r;
   }
 
@@ -83,19 +116,32 @@
       };
       onceHandler = { finish, onInterim: opts && opts.onInterim };
       if (!SR || micBlocked) return; // typed / tapped / simulated input only: wait for it
-      timer = setTimeout(() => finish(''), timeoutMs);
+      // The wait starts when the microphone is on, not when we asked for it.
+      timer = setTimeout(() => finish(''), timeoutMs + 3000);
       try {
         rec = makeRecognizer(locale, false);
         let interim = '';
+        rec.onaudiostart = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => finish(interim), timeoutMs);
+          cue();
+          if (opts && opts.onReady) opts.onReady();
+        };
         rec.onresult = (e) => {
           let fin = '';
+          let finAlts = [];
           interim = '';
           for (let i = e.resultIndex; i < e.results.length; i++) {
-            if (e.results[i].isFinal) fin += e.results[i][0].transcript;
-            else interim += e.results[i][0].transcript;
+            if (e.results[i].isFinal) {
+              fin += e.results[i][0].transcript;
+              finAlts = guesses(e.results[i]);
+            } else interim += e.results[i][0].transcript;
           }
           if (opts && opts.onInterim) opts.onInterim(fin || interim);
-          if (fin) finish(fin);
+          if (fin) {
+            if (opts && opts.onAlternatives && finAlts.length > 1) opts.onAlternatives(finAlts.slice(1));
+            finish(fin);
+          }
         };
         rec.onerror = (e) => {
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -136,7 +182,7 @@
           for (let i = e.resultIndex; i < e.results.length; i++) {
             const res = e.results[i];
             const id = `${resultSeq}:${i}`;
-            onResult(res[0].transcript, res.isFinal, id);
+            onResult(res[0].transcript, res.isFinal, id, res.isFinal ? guesses(res).slice(1) : []);
           }
         };
         rec.onerror = (e) => {
