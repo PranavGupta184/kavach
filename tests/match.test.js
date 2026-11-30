@@ -131,6 +131,30 @@ test('spoken phone numbers parse in several languages and read back 3-3-4', () =
   assert.equal(M.formatPhone('9830012345'), '983 001 2345');
 });
 
+test('phone numbers as Indian recognisers actually write them', () => {
+  // Sentence-ending punctuation must not eat the last digit
+  assert.equal(M.parsePhone('नौ आठ तीन शून्य शून्य एक दो तीन चार पांच।'), '9830012345');
+  assert.equal(M.parsePhone('nine eight three zero zero one two three four five.'), '9830012345');
+  // Marathi digits
+  assert.equal(M.parsePhone('नऊ आठ तीन शून्य शून्य एक दोन तीन चार पाच'), '9830012345');
+  // English digit words written in Devanagari, Bengali and Tamil script
+  assert.equal(M.parsePhone('नाइन एट थ्री जीरो जीरो वन टू थ्री फोर फाइव'), '9830012345');
+  assert.equal(M.parsePhone('नाइन एट थ्री डबल ज़ीरो वन टू थ्री फ़ोर फ़ाइव'), '9830012345');
+  assert.equal(M.parsePhone('নাইন এইট থ্রি জিরো জিরো ওয়ান টু থ্রি ফোর ফাইভ'), '9830012345');
+  assert.equal(M.parsePhone('நைன் எயிட் த்ரீ ஜீரோ ஜீரோ ஒன் டூ த்ரீ ஃபோர் ஃபைவ்'), '9830012345');
+  // Mixed digits and words
+  assert.equal(M.parsePhone('98300 वन टू थ्री फोर फाइव'), '9830012345');
+});
+
+test('phoneProgress says whether to keep listening for the rest of the number', () => {
+  assert.equal(M.phoneProgress('98300'), 'more');
+  assert.equal(M.phoneProgress('+91'), 'more');
+  assert.equal(M.phoneProgress('98300 12345'), 'done');
+  assert.equal(M.phoneProgress('hello'), 'bad');
+  assert.equal(M.phoneProgress('98300 12345 678'), 'bad');
+  assert.equal(M.phoneProgress('12345 67890'), 'bad');
+});
+
 test('PIN parsing', () => {
   assert.equal(M.parsePin('ek do teen char'), '1234');
   assert.equal(M.parsePin('1 2 3 4'), '1234');

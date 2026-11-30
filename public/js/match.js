@@ -322,22 +322,25 @@
   // ---------------------------------------------------------------- numbers
 
   const NUMBER_WORDS = {
-    0: ['zero', 'oh', 'o', 'shunya', 'shoonya', 'sunya', 'sifar', 'shunyo', 'shunno', 'pujyam', 'poojiyam', 'pujjiyam', 'शून्य', 'सिफ़र', 'सिफर', 'शून्यं', 'শূন্য', 'பூஜ்ஜியம்', 'பூஜ்யம்', 'சைபர்'],
-    1: ['one', 'ek', 'won', 'onnu', 'ondru', 'onru', 'एक', 'এক', 'ஒன்று', 'ஒன்னு', 'ஒண்ணு'],
-    2: ['two', 'to', 'too', 'do', 'don', 'dui', 'rendu', 'irandu', 'दो', 'दोन', 'দুই', 'இரண்டு', 'ரெண்டு'],
-    3: ['three', 'tree', 'teen', 'tin', 'theen', 'moonu', 'munu', 'moondru', 'तीन', 'তিন', 'மூன்று', 'மூணு'],
-    4: ['four', 'for', 'char', 'chaar', 'chár', 'naalu', 'nalu', 'naangu', 'चार', 'চার', 'நான்கு', 'நாலு'],
-    5: ['five', 'paanch', 'panch', 'paach', 'pach', 'anju', 'ainthu', 'aindhu', 'पांच', 'पाँच', 'पाच', 'পাঁচ', 'ஐந்து', 'அஞ்சு'],
-    6: ['six', 'chhe', 'che', 'chah', 'chhah', 'chhaha', 'chha', 'saha', 'chhoy', 'choy', 'aaru', 'aru', 'छह', 'छः', 'छे', 'सहा', 'ছয়', 'ছয়', 'ஆறு'],
-    7: ['seven', 'saat', 'sat', 'ezhu', 'elu', 'सात', 'সাত', 'ஏழு'],
-    8: ['eight', 'aath', 'ath', 'aat', 'at', 'ettu', 'आठ', 'আট', 'எட்டு'],
-    9: ['nine', 'nau', 'no', 'noy', 'nay', 'onbadhu', 'onbathu', 'nau', 'नौ', 'নয়', 'নয়', 'ஒன்பது'],
+    0: ['zero', 'oh', 'o', 'shunya', 'shoonya', 'sunya', 'sifar', 'shunyo', 'shunno', 'pujyam', 'poojiyam', 'pujjiyam', 'शून्य', 'सिफ़र', 'सिफर', 'शून्यं', 'শূন্য', 'பூஜ்ஜியம்', 'பூஜ்யம்', 'சைபர்', 'जीरो', 'ज़ीरो', 'झीरो', 'জিরো', 'ஜீரோ', 'சீரோ'],
+    1: ['one', 'ek', 'won', 'onnu', 'ondru', 'onru', 'एक', 'এক', 'ஒன்று', 'ஒன்னு', 'ஒண்ணு', 'वन', 'ওয়ান', 'ওয়ান', 'ஒன்'],
+    2: ['two', 'to', 'too', 'do', 'don', 'dui', 'rendu', 'irandu', 'दो', 'दोन', 'দুই', 'இரண்டு', 'ரெண்டு', 'टू', 'टु', 'টু', 'டூ', 'டு'],
+    3: ['three', 'tree', 'teen', 'tin', 'theen', 'moonu', 'munu', 'moondru', 'तीन', 'তিন', 'மூன்று', 'மூணு', 'थ्री', 'त्री', 'থ্রি', 'த்ரீ', 'திரீ'],
+    4: ['four', 'for', 'char', 'chaar', 'chár', 'naalu', 'nalu', 'naangu', 'चार', 'চার', 'நான்கு', 'நாலு', 'फोर', 'फ़ोर', 'ফোর', 'ஃபோர்', 'போர்'],
+    5: ['five', 'paanch', 'panch', 'paach', 'pach', 'anju', 'ainthu', 'aindhu', 'पांच', 'पाँच', 'पाच', 'পাঁচ', 'ஐந்து', 'அஞ்சு', 'फाइव', 'फ़ाइव', 'फाईव', 'ফাইভ', 'ஃபைவ்', 'பைவ்'],
+    6: ['six', 'chhe', 'che', 'chah', 'chhah', 'chhaha', 'chha', 'saha', 'chhoy', 'choy', 'aaru', 'aru', 'छह', 'छः', 'छे', 'सहा', 'ছয়', 'ছয়', 'ஆறு', 'सिक्स', 'সিক্স', 'சிக்ஸ்'],
+    7: ['seven', 'saat', 'sat', 'ezhu', 'elu', 'सात', 'সাত', 'ஏழு', 'सेवन', 'সেভেন', 'செவன்'],
+    8: ['eight', 'aath', 'ath', 'aat', 'at', 'ettu', 'आठ', 'আট', 'எட்டு', 'एट', 'एइट', 'এইট', 'এট', 'எயிட்', 'எய்ட்', 'எட்'],
+    9: ['nine', 'nau', 'no', 'noy', 'nay', 'onbadhu', 'onbathu', 'nau', 'नौ', 'নয়', 'নয়', 'ஒன்பது', 'नाइन', 'नाईन', 'नऊ', 'nau', 'নাইন', 'நைன்'],
   };
   const WORD_TO_DIGIT = new Map();
   for (const [d, words] of Object.entries(NUMBER_WORDS)) {
     for (const w of words) WORD_TO_DIGIT.set(w.normalize('NFC').toLowerCase(), d);
   }
-  const REPEAT_WORDS = { double: 2, dabal: 2, dubal: 2, 'डबल': 2, triple: 3, tripal: 3, 'ट्रिपल': 3 };
+  const REPEAT_WORDS = {
+    double: 2, dabal: 2, dubal: 2, 'डबल': 2, 'ডাবল': 2, 'டபுள்': 2, 'டபிள்': 2,
+    triple: 3, tripal: 3, 'ट्रिपल': 3, 'ট্রিপল': 3, 'ட்ரிபிள்': 3,
+  };
 
   /** "nine eight three double zero 12345" / "नौ आठ तीन" / "98300 12345" -> digit string */
   function parseDigits(text) {
@@ -345,7 +348,7 @@
     for (const t of TABLES) {
       for (let d = 0; d < 10; d++) s = s.split(t.digits[d]).join(String(d));
     }
-    const parts = s.replace(/[,.\-+()]/g, ' ').split(/\s+/).filter(Boolean);
+    const parts = s.replace(/[,.\-+()।॥?!:;'"“”‘’]/g, ' ').split(/\s+/).filter(Boolean);
     let out = '';
     let repeat = 1;
     for (const p of parts) {
@@ -371,6 +374,18 @@
     if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
     if (d.length !== 10 || !/^[6-9]/.test(d)) return null;
     return d;
+  }
+
+  /**
+   * Is the number complete? 'more' while she is still saying it (fewer digits
+   * than a full number), 'done' when parsePhone accepts it, 'bad' otherwise.
+   */
+  function phoneProgress(text) {
+    if (parsePhone(text)) return 'done';
+    const d = parseDigits(text);
+    if (!d) return 'bad';
+    const rest = d.startsWith('91') ? d.slice(2) : d.startsWith('0') ? d.slice(1) : d;
+    return rest.length < 10 && (rest === '' || /^[6-9]/.test(rest)) ? 'more' : 'bad';
   }
 
   /** "9830012345" -> "983 001 2345" (read back 3-3-4) */
@@ -478,7 +493,7 @@
 
   const api = {
     transliterate, foldWord, tokens, wordSim, containScore, phraseSimilarity, scorePhrase,
-    validatePhrase, repetitionsAgree, parseDigits, parsePhone, formatPhone, parsePin,
+    validatePhrase, repetitionsAgree, parseDigits, parsePhone, phoneProgress, formatPhone, parsePin,
     createDetector, RULES, MIN_WORDS, MAX_WORDS,
   };
 

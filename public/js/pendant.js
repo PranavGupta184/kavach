@@ -216,15 +216,16 @@
   }
 
   /** Wait for her answer: voice, simulated speech, or a tap on the fallback. */
-  function answer(flow) {
+  function answer(flow, sofar) {
+    const before = sofar ? `${sofar} ` : '';
     return new Promise((resolve) => {
       if (queuedTap !== null) { const text = queuedTap; queuedTap = null; resolve({ source: 'ui', text }); return; }
       uiResolve = resolve;
-      $('heard').textContent = '';
+      $('heard').textContent = before;
       setListening(true);
       V.listenOnce(locale(), {
         timeout: 9000,
-        onInterim: (txt) => { $('heard').textContent = txt; },
+        onInterim: (txt) => { $('heard').textContent = before + txt; },
         onError: () => {
           setStatus('Microphone blocked', 'Allow microphone access for this site (it only works on http://localhost or https). Until then, tap or type your answers.');
           setListening(true);
@@ -250,7 +251,9 @@
   }
 
   /**
-   * Ask one question by voice. parse(text) -> {ok, value} | {ok:false, say:key}.
+   * Ask one question by voice. parse(text) -> {ok, value} | {ok:false, say:key} | {ok:false, more:true}.
+   * `more` means "she has only said part of it" (a phone number with a pause in
+   * it): keep listening and parse everything heard so far together.
    * After two failed spoken attempts the tap/keypad fallback appears and stays.
    */
   async function ask(flow, { prompt, parse, fallback }) {
@@ -263,12 +266,19 @@
       currentFallback = fallback;
       if (showFb) showFallback(fallback); else clearFallback();
       await say(text, flow);
-      const ans = await answer(flow);
-      if (!ans.text) { fails++; line = t('didntHear'); continue; }
-      const r = parse(ans.text, ans.source);
-      if (r.ok) { clearFallback(); return r.value; }
+      let heard = '';
+      let r = null;
+      for (;;) {
+        const ans = await answer(flow, heard);
+        if (!ans.text) break; // silence: judge what she said so far
+        heard = heard && ans.source !== 'ui' ? `${heard} ${ans.text}` : ans.text;
+        r = parse(heard, ans.source);
+        if (r.ok) { clearFallback(); return r.value; }
+        if (!r.more || ans.source === 'ui') break;
+        $('heard').textContent = heard;
+      }
       fails++;
-      line = r.say ? t(r.say) : t('didntHear');
+      line = !heard ? t('didntHear') : r && r.say ? t(r.say) : t('didntHear');
     }
   }
 
@@ -344,7 +354,11 @@
           const p = await ask(flow, {
             prompt: t('askContactNumber', { name: cname }),
             fallback: 'number',
-            parse: (text) => { const v = M.parsePhone(text); return v ? { ok: true, value: v } : { ok: false, say: 'numberBad' }; },
+            parse: (text) => {
+              const v = M.parsePhone(text);
+              if (v) return { ok: true, value: v };
+              return { ok: false, say: 'numberBad', more: M.phoneProgress(text) === 'more' };
+            },
           });
           $('heard').textContent = `${cname}: ${M.formatPhone(p)}`;
           const ok = await ask(flow, {
