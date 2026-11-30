@@ -109,8 +109,15 @@ test('full alert lifecycle', async () => {
 test('wrong PINs lock out after five tries', async () => {
   await call('POST', '/api/profiles', { id: 'test-lock', name: 'R', pin: '4321', contacts: [{ name: 'M', phone: '9830012345' }] });
   const a = await call('POST', '/api/alerts', { profileId: 'test-lock' });
-  for (let i = 0; i < 5; i++) assert.equal((await call('POST', `/api/alerts/${a.data.id}/resolve`, { pin: '0000' })).status, 403);
-  assert.equal((await call('POST', `/api/alerts/${a.data.id}/resolve`, { pin: '4321' })).status, 429);
+  for (let i = 0; i < 4; i++) {
+    const r = await call('POST', `/api/alerts/${a.data.id}/resolve`, { pin: '0000' });
+    assert.equal(r.status, 403);
+    assert.match(r.data.error, new RegExp(`${4 - i} tr(y|ies) left`));
+  }
+  const fifth = await call('POST', `/api/alerts/${a.data.id}/resolve`, { pin: '0000' });
+  assert.equal(fifth.status, 429, 'the fifth wrong PIN locks Mark safe and says so');
+  assert.match(fifth.data.error, /locked/);
+  assert.equal((await call('POST', `/api/alerts/${a.data.id}/resolve`, { pin: '4321' })).status, 429, 'even the right PIN waits out the lock');
 });
 
 test('alert for an unknown profile explains what to do', async () => {

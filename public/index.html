@@ -57,7 +57,7 @@
 
       <div class="hero-row">
         <div class="hero-copy">
-          <p class="hero-lede">She chose this sentence and recorded it three times. When the pendant hears it, it stays silent and texts the people she picked with her live location. She can choose any sentence, in English, Hindi, Bengali, Tamil or Marathi.</p>
+          <p class="hero-lede">She chose this sentence and said it once at setup. When the pendant hears it, it stays silent and texts the people she picked with her live location. She can choose her own everyday sentence, in English, Hindi, Bengali, Tamil or Marathi.</p>
           <div class="hero-actions">
             <a class="btn btn-rani" href="/pendant.html">Try the pendant</a>
             <a class="btn btn-line" href="/dashboard.html">Open the family dashboard</a>
@@ -94,15 +94,15 @@
     <section class="band how" id="how" aria-labelledby="how-h">
       <div class="wrap">
         <h2 id="how-h">What she says, and what Kavach does</h2>
-        <p class="section-lede">Everything is by voice, in English, Hindi, Bengali, Tamil or Marathi.</p>
+        <p class="section-lede">Kavach speaks to her in English, Hindi, Bengali, Tamil or Marathi, and from then on everything is by voice.</p>
 
         <ol class="flow">
           <li>
-            <div class="says"><span class="who">She says</span><q>English.</q> <q>Priya.</q> <q>Mummy, 983 001 2345.</q></div>
-            <div class="does">Setup is a spoken conversation. She names one to five people to alert, and each number is read back to her to confirm.</div>
+            <div class="says"><span class="who">At setup</span><q>English.</q> <q>Priya.</q></div>
+            <div class="does">Kavach asks each question out loud in her language. She types the one to five people to alert, a name and number each, and taps Done. A family member can help with this step.</div>
           </li>
           <li>
-            <div class="says"><span class="who">She says, three times</span><q>Did the tailor finish my green kurta?</q></div>
+            <div class="says"><span class="who">She says, once at setup</span><q>Did the tailor finish my green kurta?</q></div>
             <div class="does">Her secret sentence: ordinary, three to eight words. Kavach rejects words like <em>help</em> or <em>police</em> that an attacker would understand, and phrases too common to be safe.</div>
           </li>
           <li>
@@ -128,7 +128,7 @@
     <section class="band langs" aria-labelledby="langs-h">
       <div class="wrap">
         <h2 id="langs-h">The same sentence, in her own language</h2>
-        <p class="section-lede">Kavach doesn’t try to understand everything she says. It only listens for the one sentence she chose and recorded in her own voice, so her accent is part of the match.</p>
+        <p class="section-lede">Kavach doesn’t try to understand everything she says. It only listens for the one sentence she chose, as the recogniser heard it in her own voice at setup.</p>
         <ul class="lang-lines">
           <li><span class="lang-name">English</span><span>Did the tailor finish my green kurta?</span></li>
           <li><span class="lang-name">Hindi</span><span lang="hi">दर्ज़ी ने मेरा हरा कुर्ता सिल दिया क्या?</span></li>
@@ -136,7 +136,7 @@
           <li><span class="lang-name">Tamil</span><span lang="ta">டெய்லர் என் பச்சை குர்த்தாவை தைச்சு முடிச்சாரா?</span></li>
           <li><span class="lang-name">Marathi</span><span lang="mr">शिंप्याने माझा हिरवा कुर्ता शिवून दिला का?</span></li>
         </ul>
-        <p class="note">Shuffle the words and nothing happens. “My green kurta, did the tailor finish?” scores 0.57 against an alert line of 0.75. One word lost to street noise still gets through.</p>
+        <p class="note">Word order matters. Shuffled, “My green kurta, did the tailor finish?” scores 0.57, below the 0.75 alert line, so no alert is sent. One word lost to street noise still gets through.</p>
       </div>
     </section>
 
@@ -149,7 +149,7 @@
             <div class="seen-face" aria-hidden="true">
               <svg viewBox="0 0 120 150"><path d="M60 4 v20" /><circle cx="60" cy="30" r="6" /><circle cx="60" cy="90" r="52" /></svg>
             </div>
-            <figcaption><strong>What he sees.</strong> A locket. No sound, no light, no screen. It looks the same before, during and after the alert.</figcaption>
+            <figcaption><strong>What he sees.</strong> A locket. No sound, no light, no screen. It looks the same before and during the alert. Only after someone she trusts marks her safe does it speak, so she can tell what happened.</figcaption>
           </figure>
           <figure class="seen-theirs">
             <div class="mini-dash" aria-hidden="true">
@@ -173,7 +173,7 @@
           <div><dt>Works without her phone</dt><dd>Its own SIM and GPS keep sending her location if the phone is snatched. Simulated in this prototype.</dd></div>
           <div><dt>Can’t be cancelled by voice</dt><dd>Threats can’t make her switch it off. Only a trusted contact with the PIN can.</dd></div>
           <div><dt>She chooses who hears</dt><dd>No “alert all family” default. Most attackers are people she knows.</dd></div>
-          <div><dt>Listening is not recording</dt><dd>The pendant matches sound on the device and keeps nothing until an alert. Her sentences never leave it. (In this browser prototype, Chrome’s speech recogniser does the listening.)</dd></div>
+          <div><dt>Listening is not recording</dt><dd>The pendant matches sound on the device and keeps nothing until an alert. Her saved sentences stay on it. Only what is said once an alert starts goes to the people she chose. (In this browser prototype, Chrome’s online speech recogniser does the listening.)</dd></div>
         </dl>
       </div>
     </section>
@@ -184,7 +184,7 @@
         <p class="section-lede">Screenshots from the app you can start with one command. Left, the pendant: set up by voice, then dark and still. Right, the dashboard her family sees after she says both sentences.</p>
         <div class="working-grid">
           <figure class="shot shot-pendant">
-            <img src="/img/pendant-setup.webp" width="400" height="761" alt="Pendant setup: Kavach reads back Mummy's number and asks to confirm, with progress shown as beads on a chain" loading="lazy">
+            <img src="/img/pendant-setup.webp" width="400" height="761" alt="Pendant setup: Kavach asks her to type the people to alert; Mummy and Didi are filled in, with progress shown as beads on a chain" loading="lazy">
             <figcaption>Setup, by voice</figcaption>
           </figure>
           <figure class="shot shot-pendant">
@@ -192,11 +192,25 @@
             <figcaption>Armed, during an alert</figcaption>
           </figure>
           <figure class="shot shot-dash">
-            <div class="browser" aria-hidden="true"><span></span><span></span><span></span><em>localhost:3000/dashboard</em></div>
-            <img src="/img/dashboard.webp" width="1100" height="860" alt="Family dashboard: Priya needs help, live map of her location, phone disconnected banner, 112 Police and 181 Women Helpline panels lit and marked simulated" loading="lazy">
+            <div class="browser" aria-hidden="true"><span></span><span></span><span></span><em>kavach/dashboard.html</em></div>
+            <img src="/img/dashboard.webp" width="1100" height="860" alt="Family dashboard: Priya needs help, marked Escalated, a banner saying her phone is disconnected and the alert continues via the pendant SIM (simulated), a live map of her location, and what was said" loading="lazy">
             <figcaption>Her family’s dashboard, a few seconds later</figcaption>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <section class="band who" id="who" aria-labelledby="who-h">
+      <div class="wrap">
+        <h2 id="who-h">Who it’s for, and how it reaches her</h2>
+        <p class="section-lede">Women and girls who travel alone, work late or night shifts, study away from home, work in other people’s homes, or are at risk inside their own.</p>
+        <dl class="rules">
+          <div><dt>First users</dt><dd>Women’s colleges and NGOs offer it to students and members. Then employers with night shifts, and hostels. Then state women’s helplines.</dd></div>
+          <div><dt>What it costs</dt><dd>The pendant plus a yearly plan for its SIM, calls and the dashboard. Employers pay in bulk. A phone-only mode with no SIM costs nothing.</dd></div>
+          <div><dt>How we’ll know it works</dt><dd>95% of real alerts caught on her first try, at most one false alarm a month, and under 30 seconds from her sentence to the first person reached.</dd></div>
+          <div><dt>The main risk</dt><dd>A whisper in a very noisy street. We test with soft and whispered recordings in street noise. Kavach adds to 112; it never replaces it.</dd></div>
+        </dl>
+        <p class="note">These are targets for our first users, not results yet.</p>
       </div>
     </section>
 
@@ -214,7 +228,7 @@
             <tbody>
               <tr><th scope="row">Size</th><td>30 mm across, 5 mm thick (thinner than a pencil). About 10 g</td></tr>
               <tr><th scope="row">Battery</th><td>About 60 mAh: 2–3 days listening; 40% always kept back for alerts</td></tr>
-              <tr><th scope="row">Network</th><td>4G LTE with voice and SMS, sealed SIM</td></tr>
+              <tr><th scope="row">Network</th><td>4G LTE with voice and SMS, built-in eSIM</td></tr>
               <tr><th scope="row">Location</th><td>GPS and NavIC, with cell-tower location indoors</td></tr>
               <tr><th scope="row">Sound and light</th><td>None when armed</td></tr>
               <tr><th scope="row">Sealing</th><td>IP67: sweat, monsoon rain, a dupatta in the wash</td></tr>
@@ -227,17 +241,17 @@
     <section class="band try" id="try" aria-labelledby="try-h">
       <div class="wrap">
         <h2 id="try-h">Try it in a minute</h2>
-        <p class="section-lede">Use Chrome or Edge. Put the pendant in a narrow window (or on a phone) and the dashboard next to it.</p>
+        <p class="section-lede">Use Chrome or Edge. Open the pendant and the dashboard in two normal windows, side by side. On a phone, the pendant’s <strong>Simulator controls</strong> are below the pendant: scroll down.</p>
         <ol class="steps-try">
-          <li><a href="/pendant.html" target="kavach-pendant">Open the pendant</a> and press <strong>Load demo profile</strong>. Allow the microphone. (Or press <strong>Start voice setup</strong> to set it up by voice.)</li>
-          <li><a href="/dashboard.html" target="kavach-dashboard">Open the dashboard</a> in another window.</li>
-          <li>Say <q>My green kurta, did the tailor finish?</q> The words are shuffled, so nothing happens.</li>
-          <li>Say <q>Did the tailor finish my green kurta?</q> The pendant stays dark; the dashboard lights up with the map, SMS and transcript.</li>
-          <li>Tick <strong>Phone disconnected</strong>. The alert carries on via the pendant SIM (simulated).</li>
-          <li>Say <q>Feed the neighbour’s cat before nine.</q> The 112 and 181 panels light up, marked simulated.</li>
-          <li>On the dashboard, enter PIN <strong>1234</strong> and press <strong>Mark safe</strong>. Then tell the pendant what happened and end with <q>done</q>.</li>
+          <li><a href="/dashboard.html" target="kavach-dashboard">Open the dashboard</a> and press <strong>Reset demo</strong> first: the hosted demo is shared.</li>
+          <li><a href="/pendant.html" target="kavach-pendant">Open the pendant</a> in a second window. Under <strong>Simulator controls</strong>, press <strong>Load demo profile</strong>. Allow the microphone and location. If you block location, the demo uses a fixed spot in Kolkata, labelled as a demo location. (Or press <strong>Start voice setup</strong> to set it up by voice. Then use your own two sentences and PIN in the steps below.)</li>
+          <li>Say <q>My green kurta, did the tailor finish?</q> The words are shuffled: it scores 0.57, below the 0.75 alert line, so no alert is sent.</li>
+          <li>Say <q>Did the tailor finish my green kurta?</q> The pendant stays dark; the dashboard lights up with the map, the SMS sent and what was said.</li>
+          <li>On the pendant page, under <strong>Simulator controls</strong>, tick <strong>Phone disconnected</strong>. The dashboard shows the alert continuing via the pendant SIM (simulated).</li>
+          <li>Say <q>Feed the neighbour’s cat before nine.</q> The 112 Police and 181 Women Helpline panels light up, marked simulated.</li>
+          <li>On the dashboard, enter PIN <strong>1234</strong> and press <strong>Mark safe</strong>. The pendant asks what happened: speak a sentence or two and end with <q>done</q> (or press <strong>Finish</strong>). A complaint draft appears on the dashboard.</li>
         </ol>
-        <p class="note">No microphone? Open <strong>Debug</strong> on the pendant page and use <strong>Simulate speech</strong>.</p>
+        <p class="note">No microphone? On the pendant page, open <strong>Debug</strong>: type into <strong>Simulate speech</strong> and press <strong>Say it</strong>, or tap a sentence chip.</p>
         <div class="try-actions">
           <a class="btn btn-ink" href="/pendant.html" target="kavach-pendant">Open the pendant</a>
           <a class="btn btn-line-ink" href="/dashboard.html" target="kavach-dashboard">Open the dashboard</a>

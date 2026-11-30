@@ -69,11 +69,9 @@
   }
 
   function profileSummary(p) {
-    return `${p.name}, ${I.LANGS[p.lang].english}. Alerts ${p.contacts.map((c) => c.name).join(' and ')}.`;
-  }
-
-  function digitsSpoken(d) {
-    return `${d.slice(0, 3).split('').join(' ')}, ${d.slice(3, 6).split('').join(' ')}, ${d.slice(6).split('').join(' ')}`;
+    const names = p.contacts.map((c) => c.name);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+    return `${p.name}, ${I.LANGS[p.lang].english}. Alerts ${list}.`;
   }
 
   async function api(path, body, opts) {
@@ -135,11 +133,6 @@
     if (draft.phrases && draft.phrases.alert) add('Sentence 1', 'Saved (kept on the pendant)');
     if (draft.phrases && draft.phrases.escalate) add('Sentence 2', 'Saved (kept on the pendant)');
     if (draft.pin) add('PIN', '••••');
-  }
-
-  function setReps(n, visible) {
-    $('reps').hidden = !visible;
-    [...$('reps').children].forEach((s, i) => s.classList.toggle('on', i < n));
   }
 
   // Fallback inputs. Each calls `submit(text)` with text that the step's parser understands.
@@ -239,7 +232,9 @@
     }).then((ans) => {
       setListening(false);
       guard(flow);
-      if (ans.text && !ans.text.startsWith('lang:') && ans.text !== '__skip__') $('heard').textContent = ans.text;
+      if (ans.text && !ans.text.startsWith('lang:') && ans.text !== '__skip__') {
+        $('heard').textContent = currentFallback === 'pin' ? '••••' : ans.text; // never show her PIN
+      }
       return ans;
     });
   }
@@ -273,15 +268,11 @@
     }
   }
 
-  const parseYesNo = (text) => {
-    const v = I.yesNo(lang(), text);
-    return v ? { ok: true, value: v } : { ok: false, say: 'didntHear' };
-  };
-
   function cleanName(text) {
     let s = String(text).trim()
       .replace(/^(my name is|i am|i'm|this is|mera naam|मेरा नाम|माझं नाव|माझे नाव|আমার নাম|என் பெயர்)\s*/i, '')
-      .replace(/\s*(hai|है|hoon|हूँ|आहे|aahe|என்|)\s*[.।]?$/i, '')
+      // A trailing "hai" / "hoon" only as its own word, so names like "Bhai" stay whole.
+      .replace(/\s+(hai|है|hoon|हूँ|आहे|aahe|என்)\s*[.।]?$/i, '')
       .replace(/[.।!?]+$/, '')
       .trim();
     if (/^[a-z]/.test(s)) s = s.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -300,7 +291,6 @@
     const draft = { id: `p-${Math.random().toString(36).slice(2, 10)}`, contacts: [], phrases: {} };
     state.profile = { lang: 'hi' };
     renderSummary(draft);
-    setReps(0, false);
 
     try {
       // 1. Language (tap buttons are always shown here: she may not know which word to say)
@@ -332,44 +322,18 @@
       });
       renderSummary(draft);
 
-      // 3. Contacts: 1 to 5, each read back 3-3-4 and confirmed
+      // 3. Contacts: she types 1 to 5 names and numbers in one form, then taps Done
       setStep(2);
-      for (;;) {
-        const cname = await ask(flow, {
-          prompt: t(draft.contacts.length ? 'askNextContactName' : 'askContactName'),
-          fallback: 'text',
-          parse: (text) => { const n = cleanName(text); return n ? { ok: true, value: n } : { ok: false }; },
-        });
-        let phone = null;
-        while (!phone) {
-          const p = await ask(flow, {
-            prompt: t('askContactNumber', { name: cname }),
-            fallback: 'number',
-            parse: (text) => { const v = M.parsePhone(text); return v ? { ok: true, value: v } : { ok: false, say: 'numberBad' }; },
-          });
-          $('heard').textContent = `${cname}: ${M.formatPhone(p)}`;
-          const ok = await ask(flow, {
-            prompt: t('readBack', { name: cname, num: digitsSpoken(p) }),
-            fallback: 'yesno',
-            parse: parseYesNo,
-          });
-          if (ok === 'yes') phone = p;
-        }
-        draft.contacts.push({ name: cname, phone });
-        renderSummary(draft);
-        if (draft.contacts.length >= 5) { await say(t('maxContacts'), flow); break; }
-        const more = await ask(flow, { prompt: t('askMore'), fallback: 'yesno', parse: parseYesNo });
-        if (more === 'no') break;
-      }
+      draft.contacts = await contactsForm(flow);
+      renderSummary(draft);
 
-      // 4 + 5. The two secret sentences, three times each
+      // 4 + 5. The two secret sentences, said once each
       setStep(3);
       draft.phrases.alert = await enrollPhrase(flow, 'alert', null);
       renderSummary(draft);
       setStep(4);
       draft.phrases.escalate = await enrollPhrase(flow, 'escalate', draft.phrases.alert.map(M.tokens));
       renderSummary(draft);
-      setReps(0, false);
 
       // 6. PIN
       setStep(5);
@@ -421,12 +385,11 @@
 
   const REASON_KEY = { length: 'tooShort', alarm: 'alarm', common: 'common', similar: 'escSimilar' };
 
+  /** One secret sentence, said once. Returns [text] (the matcher accepts any number of variants). */
   async function enrollPhrase(flow, kind, otherTokens) {
-    const reps = [];
     let fails = 0;
     let line = t(kind === 'alert' ? 'askAlert' : 'askEsc');
-    setReps(0, true);
-    while (reps.length < 3) {
+    for (;;) {
       const showFb = fails >= 2 || !V.usable;
       const text = fails === 2 && V.usable ? `${line} ${t('fallback')}` : line;
       setPrompt(text);
@@ -435,24 +398,85 @@
       await say(text, flow);
       const ans = await answer(flow);
       if (!ans.text) { fails++; line = t('didntHear'); continue; }
-
-      if (!reps.length) {
-        const v = M.validatePhrase(ans.text, otherTokens ? { other: otherTokens } : null);
-        if (!v.ok) { fails++; line = t(REASON_KEY[v.reason]); log(`Sentence rejected: ${v.reason}`); continue; }
-        if (ans.source === 'ui') { reps.push(ans.text, ans.text, ans.text); break; } // typed: exact, once is enough
-        reps.push(ans.text);
-      } else {
-        const sim = M.phraseSimilarity(reps[0], ans.text);
-        log(`Repetition similarity ${sim.toFixed(2)}`);
-        if (sim < 0.85) { reps.length = 0; fails++; line = t('mismatch'); setReps(0, true); continue; }
-        reps.push(ans.text);
-      }
-      setReps(reps.length, true);
-      line = reps.length === 1 ? t('again') : t('last');
+      const v = M.validatePhrase(ans.text, otherTokens ? { other: otherTokens } : null);
+      if (!v.ok) { fails++; line = t(REASON_KEY[v.reason]); log(`Sentence rejected: ${v.reason}`); continue; }
+      clearFallback();
+      return [ans.text];
     }
-    setReps(3, true);
+  }
+
+  /**
+   * Contacts form: she types each person's name and 10-digit number, then taps Done.
+   * 1 to 5 people. Nobody is added by default: she chooses who is alerted.
+   */
+  function contactsForm(flow) {
+    const MAX = 5;
+    const prompt = t('contactsForm');
+    setPrompt(prompt);
     clearFallback();
-    return reps;
+    setListening(false);
+    $('heard').textContent = '';
+    const box = $('fallback');
+    const f = document.createElement('form');
+    f.className = 'contacts-form';
+    f.noValidate = true;
+    const rows = document.createElement('div');
+    rows.className = 'cf-rows';
+    const err = document.createElement('p');
+    err.className = 'cf-error';
+    err.setAttribute('role', 'alert');
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn btn-ghost btn-small';
+    add.textContent = `+ ${t('contactsAdd')}`;
+    const done = document.createElement('button');
+    done.type = 'submit';
+    done.className = 'btn btn-primary';
+    done.textContent = t('contactsDone');
+    const actions = document.createElement('div');
+    actions.className = 'cf-actions';
+    actions.append(add, done);
+
+    const addRow = () => {
+      const row = document.createElement('div');
+      row.className = 'cf-row';
+      const n = rows.children.length + 1;
+      row.innerHTML = '<input class="cf-name" type="text" autocomplete="off" maxlength="40">'
+        + '<input class="cf-phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="16">';
+      const [ni, pi] = row.querySelectorAll('input');
+      ni.placeholder = t('contactsName'); ni.setAttribute('aria-label', `${t('contactsName')} ${n}`);
+      pi.placeholder = t('contactsPhone'); pi.setAttribute('aria-label', `${t('contactsPhone')} ${n}`);
+      rows.append(row);
+      add.hidden = rows.children.length >= MAX;
+      return ni;
+    };
+    addRow();
+    add.onclick = () => { if (rows.children.length < MAX) addRow().focus(); };
+    f.append(rows, err, actions);
+    box.append(f);
+    setTimeout(() => { const i = f.querySelector('input'); if (i) i.focus(); }, 50);
+    V.speak(prompt, locale()).catch(() => {});
+
+    return new Promise((resolve) => {
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        if (flow !== state.flow) return;
+        const list = [];
+        for (const row of rows.children) {
+          const name = cleanName(row.querySelector('.cf-name').value);
+          const raw = row.querySelector('.cf-phone').value.trim();
+          if (!name && !raw) continue;
+          const phone = M.parsePhone(raw);
+          if (!phone) { err.textContent = t('numberBad'); row.querySelector('.cf-phone').focus(); return; }
+          if (!name) { err.textContent = t('nameMissing'); row.querySelector('.cf-name').focus(); return; }
+          list.push({ name, phone });
+        }
+        if (!list.length) { err.textContent = t('needOne'); rows.querySelector('input').focus(); return; }
+        V.stopSpeaking();
+        clearFallback();
+        resolve(list);
+      };
+    });
   }
 
   // ------------------------------------------------------------ armed: silent listening
@@ -671,7 +695,7 @@
     $('device').classList.add('is-listening');
     $('reportPrompt').lang = lang();
     $('reportPrompt').textContent = t('reportIntro');
-    setStatus('Marked safe by a contact', 'She can now describe what happened. End with “bas”, or tap Finish.');
+    setStatus('Marked safe by a contact', `She can now describe what happened. End with “${I.LANGS[lang()].done[0]}”, or tap Finish.`);
     log('Marked safe on the dashboard. Report mode.');
     await V.speak(t('reportIntro'), locale());
     if (state.mode !== 'report' || reportFinished) return;

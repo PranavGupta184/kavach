@@ -364,19 +364,22 @@ body.app { background: var(--silver); min-height: 100vh; display: flex; flex-dir
 .heard { color: var(--ink); min-height: 1.6em; margin: 0.4rem 0 0.9rem; font-size: 1.15rem; font-family: var(--serif); }
 .heard:not(:empty) { padding-left: 0.8rem; border-left: 3px solid var(--rani); }
 
-.reps { display: flex; gap: 6px; margin-bottom: 1rem; }
-.reps span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); }
-.reps span.on { background: var(--raat); border-color: var(--raat); }
+.contacts-form { width: 100%; display: flex; flex-direction: column; gap: 0.6rem; }
+.cf-rows { display: flex; flex-direction: column; gap: 0.5rem; }
+.cf-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0.5rem; }
+.cf-error { margin: 0; min-height: 1.2em; color: var(--alert); font-size: 0.95rem; }
+.cf-error:empty { min-height: 0; }
+.cf-actions { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
 
 .fallback { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .btn-choice { border: 1.5px solid var(--line); background: #fff; color: var(--ink); min-width: 6rem; font-size: 1.05rem; }
 .btn-choice:hover { border-color: var(--raat); }
 .fb-text { display: flex; gap: 0.5rem; width: 100%; }
-.fb-text input, .sim-row input, .safe-form input {
+.fb-text input, .cf-row input, .sim-row input, .safe-form input {
   flex: 1; min-width: 0; min-height: 44px; padding: 0.4rem 0.8rem;
   border: 1.5px solid var(--line); border-radius: var(--r-sm); background: #fff; color: var(--ink);
 }
-.fb-text input:focus, .sim-row input:focus, .safe-form input:focus { border-color: var(--neel); outline: none; box-shadow: 0 0 0 3px rgba(163, 25, 90, 0.15); }
+.fb-text input:focus, .cf-row input:focus, .sim-row input:focus, .safe-form input:focus { border-color: var(--neel); outline: none; box-shadow: 0 0 0 3px rgba(163, 25, 90, 0.15); }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; width: 100%; }
 .keypad-display { grid-column: 1 / -1; text-align: center; font-size: 1.5rem; letter-spacing: 0.12em; padding: 0.3rem; font-variant-numeric: tabular-nums; }
 .key { min-height: 50px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: #fff; font-size: 1.3rem; cursor: pointer; color: var(--ink); }

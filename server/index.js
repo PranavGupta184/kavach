@@ -44,11 +44,14 @@ function istTime(iso) {
 }
 
 function view(alert) {
-  const { audio, pinTries, lockedUntil, pinHash, ...rest } = alert;
+  const { audio, audioSeq, pinTries, lockedUntil, pinHash, ...rest } = alert;
+  const lockMs = Math.max(0, lockedUntil - Date.now());
   return {
     ...rest,
-    audio: audio.map((a, n) => ({ n, at: a.at, size: a.data.length, type: a.type, via: a.via, url: `/api/alerts/${alert.id}/audio/${n}` })),
-    locked: lockedUntil > Date.now(),
+    // Each clip keeps its own number, so URLs stay right after the oldest clips are dropped.
+    audio: audio.map((a) => ({ n: a.seq, at: a.at, size: a.data.length, type: a.type, via: a.via, url: `/api/alerts/${alert.id}/audio/${a.seq}` })),
+    locked: lockMs > 0,
+    lockMs,
   };
 }
 
@@ -173,6 +176,7 @@ app.post('/api/alerts', (req, res) => {
     locations: [],
     transcript: [],
     audio: [],
+    audioSeq: 0,
     events: [],
     sms: [],
     report: null,
@@ -180,7 +184,8 @@ app.post('/api/alerts', (req, res) => {
     lockedUntil: 0,
   };
   addLocation(alert, b.location);
-  addEvent(alert, 'alert', 'Alert sentence detected', { score: alert.score });
+  // If she said the escalation sentence first, that sentence started the alert.
+  addEvent(alert, 'alert', b.kind === 'escalate' ? 'Escalation sentence detected' : 'Alert sentence detected', { score: alert.score });
   if (alert.trigger) alert.transcript.push({ at: now(), text: alert.trigger, via: alert.channel });
   alerts.set(id, alert);
 
@@ -237,15 +242,16 @@ app.post('/api/alerts/:id/audio', express.raw({ type: () => true, limit: MAX_AUD
   if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Empty audio' });
   const type = String(req.get('content-type') || 'audio/webm').split(';')[0];
   if (!/^audio\/[\w.+-]+$/.test(type)) return res.status(415).json({ error: 'Audio only' });
-  alert.audio.push({ at: now(), type, data: req.body, via: alert.channel });
+  const seq = alert.audioSeq++;
+  alert.audio.push({ seq, at: now(), type, data: req.body, via: alert.channel });
   if (alert.audio.length > MAX_AUDIO_CHUNKS) alert.audio.shift();
   pushAlert(alert);
-  res.json({ ok: true, n: alert.audio.length - 1 });
+  res.json({ ok: true, n: seq });
 });
 
 app.get('/api/alerts/:id/audio/:n', (req, res) => {
   const alert = getAlert(req, res); if (!alert) return;
-  const clip = alert.audio[Number(req.params.n)];
+  const clip = alert.audio.find((c) => c.seq === Number(req.params.n));
   if (!clip) return res.status(404).end();
   res.set('Content-Type', clip.type).set('Cache-Control', 'private, max-age=3600').send(clip.data);
 });
@@ -257,7 +263,9 @@ app.post('/api/alerts/:id/escalate', (req, res) => {
     alert.escalated = true;
     alert.escalatedAt = now();
     const t = cleanText(req.body && req.body.trigger, 300);
-    if (t) alert.transcript.push({ at: now(), text: t, via: alert.channel });
+    const lastSaid = alert.transcript[alert.transcript.length - 1];
+    // Skip it if the same sentence just started this alert, so it is not listed twice.
+    if (t && !(lastSaid && lastSaid.text === t)) alert.transcript.push({ at: now(), text: t, via: alert.channel });
     addEvent(alert, 'escalate', 'Escalation sentence detected. 112 Police and 181 Women Helpline flagged (SIMULATED)', { score: req.body && req.body.score });
   }
   pushAlert(alert);
@@ -275,9 +283,15 @@ app.post('/api/alerts/:id/resolve', (req, res) => {
   if (hashPin(alert.profileId, pin) !== alert.pinHash) {
     alert.pinTries += 1;
     addEvent(alert, 'pin', 'Wrong PIN entered on the dashboard');
-    if (alert.pinTries >= PIN_TRIES) { alert.lockedUntil = Date.now() + PIN_LOCK_MS; alert.pinTries = 0; }
+    if (alert.pinTries >= PIN_TRIES) {
+      alert.lockedUntil = Date.now() + PIN_LOCK_MS;
+      alert.pinTries = 0;
+      pushAlert(alert);
+      return res.status(429).json({ error: `Wrong PIN. Too many tries, so Mark safe is locked for ${PIN_LOCK_MS / 1000} s. The alert is still active.` });
+    }
     pushAlert(alert);
-    return res.status(403).json({ error: 'Wrong PIN. The alert is still active.' });
+    const left = PIN_TRIES - alert.pinTries;
+    return res.status(403).json({ error: `Wrong PIN. The alert is still active. ${left} ${left === 1 ? 'try' : 'tries'} left before a 1-minute lock.` });
   }
   alert.status = 'resolved';
   alert.resolvedAt = now();

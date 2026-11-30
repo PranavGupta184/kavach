@@ -8,7 +8,7 @@ function fmtTime(iso) {
   return new Date(iso).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: false,
-  });
+  }) + ' IST';
 }
 
 function facts(alert, account) {
@@ -20,8 +20,8 @@ function facts(alert, account) {
     alertStarted: fmtTime(alert.createdAt),
     markedSafe: alert.resolvedAt ? fmtTime(alert.resolvedAt) : null,
     markedSafeBy: alert.resolvedBy || null,
-    firstLocation: first ? `${first.lat.toFixed(5)}, ${first.lng.toFixed(5)} (${first.source})` : 'not available',
-    lastLocation: last ? `${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} (${last.source})` : 'not available',
+    firstLocation: first ? `${first.lat.toFixed(5)}, ${first.lng.toFixed(5)}, from ${first.source}` : 'not available',
+    lastLocation: last ? `${last.lat.toFixed(5)}, ${last.lng.toFixed(5)}, from ${last.source}` : 'not available',
     mapLink: first ? `https://maps.google.com/?q=${first.lat},${first.lng}` : null,
     locationPoints: alert.locations.length,
     audioClips: alert.audio.length,
@@ -51,10 +51,10 @@ function template(f) {
     '',
     'Details recorded by my Kavach safety device:',
     `- Alert raised: ${f.alertStarted}`,
-    `- Location when the alert was raised: ${f.firstLocation}${f.mapLink ? ` (${f.mapLink})` : ''}`,
+    `- Location when the alert was raised: ${f.firstLocation}${f.mapLink ? `. Map: ${f.mapLink}` : ''}`,
     `- Last recorded location: ${f.lastLocation}`,
     `- Location points recorded: ${f.locationPoints}`,
-    `- Audio clips recorded as evidence: ${f.audioClips} (about 10 seconds each)`,
+    `- Audio clips recorded as evidence: ${f.audioClips ? `${f.audioClips} (about 10 seconds each)` : 'none'}`,
     `- Escalated to police and women helpline: ${f.escalated}`,
     `- People alerted: ${f.contactsAlerted}`,
     `- Marked safe: ${f.markedSafe || 'not yet'}${f.markedSafeBy ? ` by ${f.markedSafeBy}` : ''}`,

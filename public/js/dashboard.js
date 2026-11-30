@@ -81,10 +81,16 @@
     document.title = active ? `(${active}) Active alert: ${baseTitle}` : baseTitle;
   }
 
+  // A PIN or error typed for one alert must not carry over to another.
+  function clearSafeForm() {
+    $('safeError').textContent = '';
+    $('safePin').value = '';
+  }
+
   function select(id) {
     state.selected = id;
     history.replaceState(null, '', id ? `?alert=${encodeURIComponent(id)}` : location.pathname);
-    $('safeError').textContent = '';
+    clearSafeForm();
     renderList();
     renderSelected();
   }
@@ -136,6 +142,9 @@
       return;
     }
     const pts = a.locations.map((p) => [p.lat, p.lng]);
+    // Rough fixes (the demo location when GPS is unavailable) are not drawn as a trail,
+    // so they do not look like movement.
+    const trailPts = a.locations.filter((p) => !(p.accuracy > 300)).map((p) => [p.lat, p.lng]);
     if (!state.map) {
       state.map = L.map('map', { zoomControl: true, attributionControl: true });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -145,15 +154,17 @@
     const icon = L.divIcon({ className: 'pulse-marker', iconSize: [22, 22], html: '<span></span>' });
     if (!state.marker) {
       state.marker = L.marker(pts[pts.length - 1], { icon }).addTo(state.map);
-      state.trail = L.polyline(pts, { color: '#a3195a', weight: 3, opacity: 0.6 }).addTo(state.map);
+      state.trail = L.polyline(trailPts, { color: '#a3195a', weight: 3, opacity: 0.6 }).addTo(state.map);
       state.circle = L.circle(pts[pts.length - 1], { radius: last.accuracy || 30, color: '#a3195a', weight: 1, fillOpacity: 0.08 }).addTo(state.map);
     } else {
       state.marker.setLatLng(pts[pts.length - 1]);
-      state.trail.setLatLngs(pts);
+      state.trail.setLatLngs(trailPts);
       state.circle.setLatLng(pts[pts.length - 1]).setRadius(last.accuracy || 30);
     }
     if (state.mapAlertId !== a.id) {
-      state.map.setView(pts[pts.length - 1], 16);
+      // A wide accuracy circle (e.g. 1.5 km) is shown whole instead of tinting the entire map.
+      if ((last.accuracy || 0) > 300) state.map.fitBounds(L.latLng(pts[pts.length - 1]).toBounds(last.accuracy * 2));
+      else state.map.setView(pts[pts.length - 1], 16);
       state.mapAlertId = a.id;
     } else if (!state.map.getBounds().contains(pts[pts.length - 1])) {
       state.map.panTo(pts[pts.length - 1]);
@@ -185,14 +196,31 @@
 
   function renderClips(a) {
     const ol = $('clips');
-    if (!a.audio.length) { ol.innerHTML = ''; ol.append(el('li', 'muted small', 'The first clip arrives about 10 seconds after the alert.')); return; }
+    if (!a.audio.length) {
+      ol.innerHTML = '';
+      ol.dataset.alert = '';
+      const age = Date.now() - new Date(a.createdAt).getTime();
+      const msg = a.status === 'resolved' ? 'No audio was recorded for this alert.'
+        : age > 30000 ? 'No audio yet. The pendant may not have microphone access.'
+          : 'The first clip arrives about 10 seconds after the alert.';
+      ol.append(el('li', 'muted small', msg));
+      return;
+    }
     if (ol.dataset.alert !== a.id) { ol.innerHTML = ''; ol.dataset.alert = a.id; }
     const placeholder = ol.querySelector('.muted');
     if (placeholder) placeholder.remove();
-    // Append only new clips so a playing clip isn't interrupted.
-    const have = ol.children.length;
-    for (const c of a.audio.slice(have)) {
+    // Append only new clips (by clip number) so a playing clip isn't interrupted.
+    const current = new Set(a.audio.map((c) => String(c.n)));
+    const shown = new Set();
+    for (const li of [...ol.querySelectorAll('li.clip')]) {
+      const au = li.querySelector('audio');
+      if (!current.has(li.dataset.seq) && (!au || au.paused)) li.remove();
+      else shown.add(li.dataset.seq);
+    }
+    for (const c of a.audio) {
+      if (shown.has(String(c.n))) continue;
       const li = el('li', 'clip');
+      li.dataset.seq = String(c.n);
       li.append(el('span', 'small', `${time(c.at)}, ${Math.max(1, Math.round(c.size / 1024))} KB${c.via === 'pendant' ? ', via pendant SIM (simulated)' : ''}`));
       const au = document.createElement('audio');
       au.controls = true;
@@ -209,6 +237,12 @@
     $('safeDone').hidden = !resolved;
     if (resolved) $('safeDone').textContent = `Marked safe by ${a.resolvedBy} at ${shortTime(a.resolvedAt)}. She can now describe what happened on the pendant.`;
     $('safePanel').classList.toggle('done', resolved);
+    // After 5 wrong PINs the server locks Mark safe for a minute; show it on the button.
+    const btn = $('safeForm').querySelector('button');
+    const left = !resolved && a.lockEnd ? Math.ceil((a.lockEnd - Date.now()) / 1000) : 0;
+    if (btn.disabled && left <= 0) $('safeError').textContent = '';
+    btn.disabled = left > 0;
+    btn.textContent = left > 0 ? `Locked, try again in ${left} s` : 'Mark safe';
   }
 
   function renderHelplines(a) {
@@ -220,7 +254,9 @@
         const loc = a.locations[a.locations.length - 1];
         body.textContent = `Flagged at ${shortTime(a.escalatedAt)}. ${name} would receive ${a.name}'s live location${loc ? ` (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})` : ''} and audio. Simulated: no real call is placed.`;
       } else {
-        body.textContent = 'Lights up if she says her second sentence.';
+        body.textContent = a.status === 'resolved'
+          ? 'Not escalated. The alert ended without the second sentence.'
+          : 'Lights up if she says her second sentence.';
       }
     }
   }
@@ -272,7 +308,7 @@
         body: JSON.stringify({ pin, by: $('safeBy').value.trim() }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { $('safeError').textContent = data.error || 'Could not mark safe.'; return; }
+      if (!res.ok) { $('safePin').value = ''; $('safeError').textContent = data.error || 'Could not mark safe.'; return; }
       $('safePin').value = '';
       upsert(data);
     } catch (err) {
@@ -282,7 +318,18 @@
 
   $('btnReset').addEventListener('click', async () => {
     if (!confirm('Clear all alerts, SMS and registered profiles from this demo server?')) return;
-    await fetch('/api/reset', { method: 'POST' }).catch(() => {});
+    const btn = $('btnReset');
+    btn.disabled = true;
+    btn.textContent = 'Resetting…';
+    try {
+      const res = await fetch('/api/reset', { method: 'POST' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (e) {
+      alert('Could not reach the Kavach server. Try again in a moment.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Reset demo';
+    }
   });
 
   // ---------------------------------------------------------------- live data
@@ -303,6 +350,8 @@
   }
 
   function upsert(a) {
+    // The server sends how long Mark safe stays locked; turn it into a local end time for the countdown.
+    a.lockEnd = a.lockMs > 0 ? Date.now() + a.lockMs : 0;
     const isNew = !state.alerts.has(a.id);
     state.alerts.set(a.id, a);
     if (isNew && a.status !== 'resolved') {
@@ -357,6 +406,7 @@
     const a = state.alerts.get(state.selected);
     if (a && a.status !== 'resolved') {
       $('aMeta').textContent = `Started ${shortTime(a.createdAt)}, running for ${elapsed(a)}. Alerted ${a.contacts.map((c) => c.name).join(', ')}.`;
+      if (a.lockEnd) renderSafe(a); // count the PIN lock down
     }
   }, 1000);
 

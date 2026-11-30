@@ -80,6 +80,27 @@ test('detector: shuffled words never fire, even said twice', () => {
   assert.deepEqual([...a.fired, ...b.fired], []);
 });
 
+test('numbers match whether the recogniser writes "nine" or "9"', () => {
+  // Sentences are now saved once, so the matcher must not depend on how a number was written.
+  assert.deepEqual(M.tokens('before 9'), M.tokens('before nine'));
+  assert.ok(M.scorePhrase(escToks, M.tokens('feed neighbors cat before 9')) >= M.RULES.ALERT);
+  assert.ok(M.scorePhrase([M.tokens('Feed the cat before 9')], M.tokens('feed the cat before nine')) >= 0.99);
+  const t = M.tokens('to the shop for one');
+  assert.equal(t[0], 'to'); // "to" and "for" stay words, not 2 and 4
+  assert.equal(t[3], 'for');
+  assert.equal(t[4], '1');
+});
+
+test('detector: one recogniser result fires once (interim, then its final)', () => {
+  const d = M.createDetector({ alert: alertToks });
+  const a = d.feed({ text: 'did the tailor finish my green kurta', isFinal: false, resultId: 7, t: 0 });
+  const b = d.feed({ text: 'did the tailor finish my green kurta', isFinal: true, resultId: 7, t: 400 });
+  assert.deepEqual(a.fired, ['alert']);
+  assert.deepEqual(b.fired, []);
+  const c = d.feed({ text: 'did the tailor finish my green kurta', isFinal: true, resultId: 8, t: 9000 });
+  assert.deepEqual(c.fired, ['alert'], 'saying it again later is a new result and still fires');
+});
+
 test('setup rejects alarm words, common phrases, wrong length', () => {
   assert.equal(M.validatePhrase('bachao mujhe koi').reason, 'alarm');
   assert.equal(M.validatePhrase('please call the police now').reason, 'alarm');

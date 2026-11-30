@@ -2,7 +2,7 @@
  * Kavach phrase matching.
  *
  * Kavach never tries to understand everything a person says. It only has to
- * spot one sentence she chose and said three times at setup. This file turns
+ * spot one sentence she chose and said at setup. This file turns
  * recogniser output (Devanagari, Bengali or Latin script, any spelling) into
  * comparable word tokens, scores how well a stream of speech contains her
  * sentence *in her order*, and applies the detection rules:
@@ -138,6 +138,13 @@
     return w;
   }
 
+  // The recogniser writes numbers either way ("nine" or "9"), so both get one form.
+  // Words that are also common non-number words (to, too, for, no, won…) are left out.
+  const NUM_CANON = new Map(Object.entries({
+    zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
+    ek: '1', teen: '3', char: '4', chaar: '4', panch: '5', paanch: '5', saat: '7', aath: '8', nau: '9', das: '10',
+  }).map(([w, d]) => [foldWord(w), d]));
+
   /** Text from the recogniser -> list of folded word tokens. */
   function tokens(text) {
     const latin = transliterate(text).normalize('NFC').toLowerCase().replace(/['’]/g, '');
@@ -145,7 +152,8 @@
       .replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
       .split(/\s+/)
       .map(foldWord)
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((w) => NUM_CANON.get(w) || w);
   }
 
   // ---------------------------------------------------------------- similarity
@@ -395,6 +403,7 @@
     const state = {
       finals: [], // {t, toks}
       kinds: {},
+      firedIds: new Set(), // results that already fired: Chrome sends an interim, then the final of the same result
     };
     for (const k of Object.keys(phrases)) {
       state.kinds[k] = { variants: phrases[k], hits: [], heightenedUntil: 0 };
@@ -420,6 +429,11 @@
     function feed(ev) {
       const t = ev.t != null ? ev.t : Date.now();
       const heard = tokens(ev.text);
+      if (ev.resultId != null && state.firedIds.has(ev.resultId)) {
+        const none = {};
+        for (const k of Object.keys(state.kinds)) none[k] = 0;
+        return { scores: none, fired: [], heightened: {}, heardTokens: heard };
+      }
       const toks = windowTokens(t, ev.isFinal ? null : heard);
       if (ev.isFinal) toks.push(...heard);
       // Also score this utterance on its own so old words can't dilute a clean match.
@@ -444,7 +458,10 @@
         }
       }
       if (ev.isFinal) state.finals.push({ t, toks: heard });
-      if (fired.length) state.finals = []; // a fired sentence must not fire again from the same words
+      if (fired.length) {
+        state.finals = []; // a fired sentence must not fire again from the same words
+        if (ev.resultId != null) state.firedIds.add(ev.resultId);
+      }
       const heightened = {};
       for (const [k, st] of Object.entries(state.kinds)) heightened[k] = t < st.heightenedUntil;
       return { scores, fired, heightened, heardTokens: heard };
@@ -452,6 +469,7 @@
 
     function reset() {
       state.finals = [];
+      state.firedIds.clear();
       for (const st of Object.values(state.kinds)) { st.hits = []; st.heightenedUntil = 0; }
     }
 

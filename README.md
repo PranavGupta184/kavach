@@ -13,7 +13,7 @@ Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday acces
 
 | The pendant (setup by voice, then dark) | The family dashboard during an alert |
 | --- | --- |
-| <img src="public/img/pendant-setup.webp" width="200" alt="Pendant setup"> <img src="public/img/pendant-armed.webp" width="200" alt="Pendant armed and dark"> | <img src="public/img/dashboard.webp" alt="Family dashboard with live map, transcript and simulated 112/181 panels"> |
+| <img src="public/img/pendant-setup.webp" width="200" alt="Pendant setup"> <img src="public/img/pendant-armed.webp" width="200" alt="Pendant armed and dark"> | <img src="public/img/dashboard.webp" alt="Family dashboard during an alert: Escalated, phone-disconnected banner, live map and what was said"> |
 
 > Kavach is a prototype, not an emergency service. **In an emergency in India, dial 112.** The pendant hardware, its SIM, the 112/181 links and the speaker check are simulated and labelled as such.
 
@@ -37,28 +37,29 @@ Without Docker: `npm install && npm start` (Node 20+), then open http://localhos
 
 ## Try the demo in a minute
 
-1. Open the **pendant** in a narrow window (or on a phone) and the **dashboard** next to it.
-2. On the pendant, press **Load demo profile** and allow the microphone.
+1. Open the **dashboard** and press **Reset demo** first: the hosted demo is shared.
+2. Open the **pendant** in a second normal window, side by side with the dashboard. On a phone, the **Simulator controls** are below the pendant: scroll down.
+3. Under Simulator controls, press **Load demo profile**. Allow the microphone and location (if you block location, the demo uses a fixed spot in Kolkata, labelled "demo location").
    Demo profile: Priya, English, contacts Mummy 98300 12345 and Didi 98765 43210, PIN 1234.
-3. Say **"My green kurta, did the tailor finish?"** (shuffled words). Nothing happens.
-4. Say **"Did the tailor finish my green kurta?"** The pendant stays dark; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
-5. Tick **Phone disconnected** on the pendant. The alert continues "via pendant SIM (simulated)".
-6. Say **"Feed the neighbour's cat before nine."** The 112 and 181 panels light up, marked SIMULATED.
-7. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
-8. The pendant asks what happened. Speak a sentence or two and end with **"done"** (or tap Finish). A complaint draft appears on the dashboard, downloadable as .txt.
+4. Say **"My green kurta, did the tailor finish?"** (shuffled words). It scores 0.57, below the 0.75 alert line, so no alert is sent.
+5. Say **"Did the tailor finish my green kurta?"** The pendant stays dark; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
+6. On the pendant page, under Simulator controls, tick **Phone disconnected**. The dashboard shows the alert continuing "via the pendant SIM (simulated)".
+7. Say **"Feed the neighbour's cat before nine."** The 112 and 181 panels light up, marked SIMULATED.
+8. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
+9. The pendant asks what happened. Speak a sentence or two and end with **"done"** (or tap **Finish**). A complaint draft appears on the dashboard, downloadable as .txt.
 
 **No microphone?** Open **Debug** on the pendant page. **Simulate speech** feeds typed text in exactly as if it were heard, and the chips fill in the demo sentences. Debug also shows the live match scores.
 
-**Full voice setup:** press **Start voice setup** instead of loading the demo. Kavach speaks every question in her language (Hindi, Bengali, Tamil, Marathi or English): her name, 1 to 5 contacts (each number read back 3-3-4 and confirmed yes/no), the alert sentence three times, the escalation sentence three times, a 4-digit PIN, and a test that sends no alert. After two failed spoken answers, tap buttons or a keypad appear.
+**Full voice setup:** press **Start voice setup** instead of loading the demo. Kavach speaks every question in her language (Hindi, Bengali, Tamil, Marathi or English): her name, then 1 to 5 contacts typed into a short form (name and 10-digit number, then Done), the alert sentence once, the escalation sentence once, a 4-digit PIN, and a test that sends no alert. If you set it up by voice, use your own two sentences and PIN in the steps above. After two failed spoken answers, tap buttons, a text box or a keypad appear.
 
 ## How detection works
 
-Kavach never tries to understand everything she says. It only listens for the sentence she chose, so her accent and dialect are part of the match.
+Kavach never tries to understand everything she says. It only listens for the sentence she chose, compared with how the recogniser heard it in her own voice at setup.
 
 - Recogniser output in Devanagari, Bengali or Latin script is transliterated and folded (aa/a, ee/i, z/j, aspirates, double letters), so *माँ को बोल देना* and *maa ko bol dena* compare equal. Possessives fold too (*neighbour's* = *neighbours*).
-- Her sentence is aligned word by word against what was heard, **in her order**. One lost or misheard word still matches; the same words shuffled (*"My green kurta, did the tailor finish?"*) score 0.57 and do nothing.
+- Her sentence is aligned word by word against what was heard, **in her order**. One lost or misheard word still matches; the same words shuffled (*"My green kurta, did the tailor finish?"*) score 0.57, below the 0.75 alert line, so no alert is sent.
 - **Alert** at score ≥ 0.75, or two partial matches ≥ 0.6 within 6 s. A near miss (0.5 to 0.75) opens 30 s of heightened listening where ≥ 0.6 fires. She is never asked to repeat.
-- Setup rejects alarm words (help, police, bachao, madad, kaapaathu…), very common phrases, sentences outside 3 to 8 words, repetitions that disagree (< 0.85), and an escalation sentence too close to the alert sentence (≥ 0.5).
+- Setup rejects alarm words (help, police, bachao, madad, kaapaathu…), very common phrases, sentences outside 3 to 8 words, and an escalation sentence too close to the alert sentence (≥ 0.5).
 - **Armed = silent.** After arming, nothing is spoken and the pendant screen never changes, even during an alert.
 - **No voice cancel.** Only a contact with her PIN can mark her safe. Five wrong PINs lock it for a minute.
 - **She chooses who is alerted.** There is no "alert all family" default.
@@ -79,6 +80,7 @@ server/index.js        Express app: profiles, alert lifecycle, SSE live stream, 
 server/sms.js          Twilio SMS if keys are set, else mock outbox
 server/report.js       Complaint draft built from her account and the alert record
 public/index.html      Website
+public/pendant-3d.html 3D design model of the pendant (three.js)
 public/pendant.html    Pendant simulator
 public/dashboard.html  Family / police dashboard
 public/js/match.js     Transliteration, folding, in-order phrase matching, detector rules, number/PIN parsing
@@ -86,6 +88,8 @@ public/js/i18n.js      Spoken prompts in hi, bn, ta, mr, en; yes/no/done words
 public/js/voice.js     Web Speech API wrapper (recognition + speech) with typed fallback
 public/js/pendant.js   Voice setup, armed listening, alert/escalation, evidence capture, voice report
 public/js/dashboard.js Live alerts, Leaflet map, transcript, audio, outbox, 112/181, Mark safe, report
+public/js/site.js      Home page motion
+public/img/            Screenshots and renders used on the home page
 tests/                 Unit tests for matching and an end-to-end API lifecycle test
 ```
 
