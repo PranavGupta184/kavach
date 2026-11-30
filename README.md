@@ -4,7 +4,7 @@
 
 Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday access for all**.
 
-**Live demo: https://kavach-b6p9.onrender.com** (open in Chrome or Edge; if the first load takes ~30 s, the free server is waking up)
+**Live demo: https://kavach-b6p9.onrender.com** (open in Chrome or Edge; if the first load takes ~30 s, the server is waking up)
 
 - Pendant: https://kavach-b6p9.onrender.com/pendant.html
 - Family dashboard: https://kavach-b6p9.onrender.com/dashboard.html
