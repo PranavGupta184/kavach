@@ -1,6 +1,6 @@
 # Kavach (कवच)
 
-**A voice-triggered safety pendant for women in India.** She says one ordinary sentence she chose, for example *"मम्मी, मेरा लाल पर्स कहाँ है?"* ("Mummy, where is my red purse?"), and the people she picked get an SMS with her live location. It works in English, Hindi, Bengali, Tamil and Marathi. The pendant makes no sound and shows nothing. A second sentence flags 112 Police and the 181 Women Helpline. Only a trusted contact with her PIN can end the alert.
+**A voice-triggered safety pendant for women in India.** She says one ordinary sentence she chose, for example *"मेरे जूते टूट गए हैं।"* ("My shoes are broken."), and the people she picked get an SMS with her live location. It works in English, Hindi, Bengali, Tamil and Marathi. The pendant makes no sound and shows nothing. A second sentence flags 112 Police and the 181 Women Helpline. Only a trusted contact with her PIN can end the alert.
 
 Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday access for all**.
 
@@ -9,7 +9,7 @@ Built for **India Runs on Voice** (Scaler × Wispr Flow), theme **Everyday acces
 - Pendant: https://kavach-b6p9.onrender.com/pendant.html
 - Family dashboard: https://kavach-b6p9.onrender.com/dashboard.html
 
-![Kavach website: the secret sentence "मम्मी, मेरा लाल पर्स कहाँ है?"](docs/website.webp)
+![Kavach website: the secret sentence "मेरे जूते टूट गए हैं।"](docs/website.webp)
 
 | The pendant (setup by voice, then dark) | The family dashboard during an alert |
 | --- | --- |
@@ -41,8 +41,8 @@ Without Docker: `npm install && npm start` (Node 20+), then open http://localhos
 2. Open the **pendant** in a second normal window, side by side with the dashboard. On a phone, the **Simulator controls** are below the pendant: scroll down.
 3. Under Simulator controls, press **Load demo profile**. Allow the microphone and location (if you block location, the demo uses a fixed spot in Kolkata, labelled "demo location").
    Demo profile: Priya, Hindi, contacts Mummy 98300 12345 and Didi 98765 43210, PIN 1234.
-4. Say **"लाल पर्स मेरा कहाँ है, मम्मी?"** (shuffled words). It scores 0.50, below the 0.75 alert line, so no alert is sent.
-5. Say **"मम्मी, मेरा लाल पर्स कहाँ है?"** ("Mummy, where is my red purse?") The pendant stays dark; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
+4. Say **"टूट गए मेरे जूते!"** (shuffled words). It scores 0.40, below the 0.75 alert line, so no alert is sent.
+5. Say **"मेरे जूते टूट गए हैं।"** ("My shoes are broken.") The pendant stays dark; the dashboard lights up with the map, both SMS and what was said. 10-second audio clips follow.
 6. On the pendant page, under Simulator controls, tick **Phone disconnected**. The dashboard shows the alert continuing "via the pendant SIM (simulated)".
 7. Say **"नौ बजे से पहले बिल्ली को खाना देना।"** ("Feed the cat before nine.") The 112 and 181 panels light up, marked SIMULATED.
 8. On the dashboard, try PIN 0000 (refused), then enter **1234** and press **Mark safe**.
