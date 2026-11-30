@@ -250,8 +250,8 @@ q { quotes: '“' '”' '‘' '’'; }
 .rules dd { margin: 0.35rem 0 0; color: var(--ink-soft); font-size: 0.97rem; }
 
 .pendant { background: var(--paper); }
-.locket-fig { margin: 0; max-width: 340px; }
-.locket-fig svg { width: 100%; height: auto; }
+.locket-fig { margin: 0; max-width: 420px; }
+.locket-fig svg, .locket-fig img { width: 100%; height: auto; display: block; }
 .locket-fig .chain { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
 .locket-fig .bail { fill: none; stroke: var(--ink-soft); stroke-width: 4; }
 .locket-fig .body { fill: #e8dde4; stroke: var(--ink-soft); stroke-width: 3; }

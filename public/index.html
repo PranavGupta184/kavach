@@ -173,7 +173,7 @@
           <div><dt>Works without her phone</dt><dd>Its own SIM and GPS keep sending her location if the phone is snatched. Simulated in this prototype.</dd></div>
           <div><dt>Can’t be cancelled by voice</dt><dd>Threats can’t make her switch it off. Only a trusted contact with the PIN can.</dd></div>
           <div><dt>She chooses who hears</dt><dd>No “alert all family” default. Most attackers are people she knows.</dd></div>
-          <div><dt>Listening is not recording</dt><dd>The pendant matches sound on the device and keeps nothing until an alert. Her sentences never leave it.</dd></div>
+          <div><dt>Listening is not recording</dt><dd>The pendant matches sound on the device and keeps nothing until an alert. Her sentences never leave it. (In this browser prototype, Chrome’s speech recogniser does the listening.)</dd></div>
         </dl>
       </div>
     </section>
@@ -203,28 +203,17 @@
     <section class="band pendant" id="pendant" aria-labelledby="pendant-h">
       <div class="wrap two">
         <figure class="locket-fig">
-          <svg viewBox="0 0 240 300" role="img" aria-label="Drawing of the Kavach locket pendant">
-            <path class="chain" d="M40 0 Q120 70 200 0" />
-            <circle class="bail" cx="120" cy="52" r="10" />
-            <circle class="body" cx="120" cy="170" r="104" />
-            <circle class="rim" cx="120" cy="170" r="88" />
-            <g class="filigree">
-              <circle cx="120" cy="170" r="54" />
-              <path d="M120 116 C150 140 150 200 120 224 C90 200 90 140 120 116Z" />
-              <path d="M66 170 C90 140 150 140 174 170 C150 200 90 200 66 170Z" />
-            </g>
-            <circle class="mic" cx="120" cy="70" r="2.6" />
-          </svg>
-          <figcaption>Concept drawing. Mic port at the top edge, facing her mouth.</figcaption>
+          <img src="/img/pendant-3d.webp" width="1056" height="669" alt="3D render of the Kavach pendant: a 30 mm ivory ceramic disc, 5 mm thick, with a lotus engraving that hides two mic holes, and a gold chain loop" loading="lazy">
+          <figcaption>3D design model, not built yet. Two mic holes hide in the lotus engraving. <a href="/pendant-3d.html">Turn it and take it apart in 3D</a>.</figcaption>
         </figure>
         <div>
           <h2 id="pendant-h">The pendant</h2>
-          <p class="prose">A locket with its own microphones, 4G SIM and GPS. It also comes as a dupatta pin, a chain charm or a bag-strap clip. It is a concept today: this web app plays the pendant, and a phone browser stands in for it.</p>
+          <p class="prose">A locket with its own microphones, 4G SIM and GPS. It also comes as a dupatta pin, a chain charm or a bag-strap clip. It is a concept today: this web app plays the pendant, and a phone browser stands in for it. In the full product her contacts’ phones also ring; this prototype sends SMS.</p>
           <table class="spec">
             <caption>Target specification, v1 (estimates, not yet built)</caption>
             <tbody>
-              <tr><th scope="row">Size</th><td>36 mm across, 12 mm thick. About 18 g</td></tr>
-              <tr><th scope="row">Battery</th><td>7+ days listening with her phone nearby; 40% always kept back for alerts</td></tr>
+              <tr><th scope="row">Size</th><td>30 mm across, 5 mm thick (thinner than a pencil). About 10 g</td></tr>
+              <tr><th scope="row">Battery</th><td>About 60 mAh: 2–3 days listening; 40% always kept back for alerts</td></tr>
               <tr><th scope="row">Network</th><td>4G LTE with voice and SMS, sealed SIM</td></tr>
               <tr><th scope="row">Location</th><td>GPS and NavIC, with cell-tower location indoors</td></tr>
               <tr><th scope="row">Sound and light</th><td>None when armed</td></tr>

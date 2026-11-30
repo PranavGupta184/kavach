@@ -56,6 +56,7 @@ test('full alert lifecycle', async () => {
   assert.equal(a.data.sms.length, 2);
   assert.match(a.data.sms[0].body, /^KAVACH ALERT: Priya has asked for help\. Location: https:\/\/maps\.google\.com\/\?q=22\.57260,88\.36390\. Time: \d\d:\d\d IST\. Live: http:\/\/127\.0\.0\.1:\d+\/alert\//);
   assert.equal(a.data.sms[0].status, 'mock');
+  assert.equal('pinHash' in a.data, false, 'the PIN hash must never be sent to browsers');
 
   // A second trigger while active returns the same alert, no duplicate SMS
   const again = await call('POST', '/api/alerts', { profileId: 'test-priya' });

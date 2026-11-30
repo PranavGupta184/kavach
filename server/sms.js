@@ -10,7 +10,9 @@ const crypto = require('crypto');
 
 function mode() {
   const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM } = process.env;
-  return TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN && TWILIO_FROM ? 'twilio' : 'mock';
+  // Placeholder values copied from .env.example ("your_...") count as unset.
+  const real = (v) => v && !/^your_/i.test(v);
+  return real(TWILIO_ACCOUNT_SID) && real(TWILIO_AUTH_TOKEN) && real(TWILIO_FROM) ? 'twilio' : 'mock';
 }
 
 function toE164(num) {

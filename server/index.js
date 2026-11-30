@@ -44,7 +44,7 @@ function istTime(iso) {
 }
 
 function view(alert) {
-  const { audio, pinTries, lockedUntil, ...rest } = alert;
+  const { audio, pinTries, lockedUntil, pinHash, ...rest } = alert;
   return {
     ...rest,
     audio: audio.map((a, n) => ({ n, at: a.at, size: a.data.length, type: a.type, via: a.via, url: `/api/alerts/${alert.id}/audio/${n}` })),

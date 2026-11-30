@@ -173,7 +173,7 @@
       reportDone: 'Your complaint draft is ready on the dashboard.',
       yes: ['yes', 'yeah', 'yep', 'correct', 'right', 'ok', 'okay', 'haan', 'han'],
       no: ['no', 'nope', 'wrong', 'nahi'],
-      done: ['done', 'finish', 'finished', 'that is all', "that's all", 'bas'],
+      done: ['done', 'finished', 'that is all', "that's all", 'bas'],
       yesLabel: 'Yes', noLabel: 'No',
     },
   };
